@@ -10,5 +10,5 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-슈퍼유저 생성 시 이메일, 닉네임, 비밀번호를 입력합니다. 서버 실행 후
-`http://127.0.0.1:8000/admin/`에서 생성한 계정으로 로그인할 수 있습니다.
+
+`http://127.0.0.1:8000/admin/`
