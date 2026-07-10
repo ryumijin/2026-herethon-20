@@ -1,18 +1,18 @@
 from django.urls import path
 
-from .views import AthleteVerificationGuideAPIView, AthleteVerificationAPIView, MeAPIView, SignupAPIView
+from . import views
 
 urlpatterns = [
-    path('signup/', SignupAPIView.as_view(), name='signup'),
-    path('me/', MeAPIView.as_view(), name='me'),
+    path('signup/', views.signup, name='signup'),
+    path('me/', views.me, name='me'),
     path(
         'athlete-verification/guide/',
-        AthleteVerificationGuideAPIView.as_view(),
+        views.athlete_verification_guide,
         name='athlete-verification-guide',
     ),
     path(
         'athlete-verification/',
-        AthleteVerificationAPIView.as_view(),
+        views.athlete_verification,
         name='athlete-verification',
     ),
 ]

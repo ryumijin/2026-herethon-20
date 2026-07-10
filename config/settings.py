@@ -37,9 +37,6 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'rest_framework',
-    'django_filters',
-    'drf_spectacular',
     'accounts',
     'classes',
     'reservations',
@@ -86,37 +83,6 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = 'accounts.User'
-
-REST_FRAMEWORK = {
-    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',
-        'rest_framework.authentication.BasicAuthentication',
-    ],
-    'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
-    ],
-    'DEFAULT_FILTER_BACKENDS': [
-        'django_filters.rest_framework.DjangoFilterBackend',
-        'rest_framework.filters.SearchFilter',
-        'rest_framework.filters.OrderingFilter',
-    ],
-}
-
-SPECTACULAR_SETTINGS = {
-    'TITLE': 'HERETHON Class API',
-    'DESCRIPTION': '선수 인증 기반 클래스 탐색, 개설, 예약, 관리 API 문서',
-    'VERSION': '1.0.0',
-    'SERVE_INCLUDE_SCHEMA': False,
-    'ENUM_NAME_OVERRIDES': {
-        'UserRoleEnum': 'accounts.models.User.Role',
-        'AthleteVerificationStatusEnum': 'accounts.models.AthleteVerification.Status',
-        'ClassStatusEnum': 'classes.models.Class.Status',
-        'ReservationStatusEnum': 'reservations.models.Reservation.Status',
-        'AttendanceStatusEnum': 'reservations.models.Attendance.Status',
-    },
-}
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators

@@ -13,12 +13,10 @@ python manage.py runserver
 슈퍼유저 생성 시 이메일, 닉네임, 비밀번호를 입력합니다. 서버 실행 후
 `http://127.0.0.1:8000/admin/`에서 생성한 계정으로 로그인할 수 있습니다.
 
-## API 문서
+## API 사용
 
-서버 실행 후 아래 주소에서 Swagger 문서를 확인할 수 있습니다.
-
-- Swagger UI: `http://127.0.0.1:8000/api/docs/`
-- OpenAPI schema: `http://127.0.0.1:8000/api/schema/`
+API는 Django 기본 View와 `JsonResponse`로 구현되어 있습니다. 로그인 후 변경
+요청(POST/PUT/PATCH/DELETE)을 보낼 때는 Django CSRF 토큰을 함께 전송해야 합니다.
 
 주요 API 경로는 다음과 같습니다.
 
