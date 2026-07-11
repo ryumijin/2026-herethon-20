@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>선수 인증</h1>{% if verification %}<p>상태: {{ verification.get_status_display }}</p><p>{{ verification.career_description }}</p>{% else %}<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button>신청</button></form>{% endif %}{% endblock %}

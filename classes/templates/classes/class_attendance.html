@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ class_obj.title }} 출석</h1><ul>{% for item in attendances %}<li><a href="{% url 'attendance-detail' item.pk %}">{{ item.reservation.user.nickname }} · {{ item.get_status_display }}</a></li>{% endfor %}</ul>{% endblock %}

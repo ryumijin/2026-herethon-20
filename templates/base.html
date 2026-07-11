@@ -1,0 +1,3 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>{% block title %}HereThon{% endblock %}</title></head><body>
+<nav><a href="{% url 'class-list' %}">클래스</a> <a href="{% url 'sport-list' %}">종목</a>{% if user.is_authenticated %} <a href="{% url 'me' %}">내 정보</a> <a href="{% url 'reservation-list' %}">예약</a> <a href="{% url 'saved-class-list' %}">저장</a>{% else %} <a href="{% url 'login' %}">로그인</a> <a href="{% url 'signup' %}">회원가입</a>{% endif %}</nav>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}<main>{% block content %}{% endblock %}</main></body></html>

@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>예약</h1>{{ form.non_field_errors }}<ul>{% for item in reservations %}<li><a href="{% url 'reservation-detail' item.pk %}">{{ item.class_obj.title }} · {{ item.schedule.start_time }} · {{ item.get_status_display }}</a></li>{% empty %}<li>예약이 없습니다.</li>{% endfor %}</ul>{% endblock %}
