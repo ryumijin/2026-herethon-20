@@ -1,6 +1,7 @@
 :root {
   --accent: #ff5a36;
   --text-primary: #141414;
+  --text-body: #262626;
   --text-secondary: #8c8c8c;
   --text-tertiary: #b0b0b0;
   --border: #eaeaea;
@@ -33,52 +34,21 @@ body {
   overflow: hidden;
 }
 
-/* icon mask helper: lets any single-color glyph png be recolored via CSS */
+/* icon: plain <img> tags (CSS url()-based mask/background icons don't load when
+   the page is opened directly as a file:// document, so we use real <img> src instead) */
 .icon {
   display: inline-block;
   width: 16px;
   height: 16px;
-  background-color: currentColor;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  mask-size: contain;
+  object-fit: contain;
   flex: none;
 }
-.icon-search { -webkit-mask-image: url("../icons/icon=search.png"); mask-image: url("../icons/icon=search.png"); }
-.icon-bookmark-line { -webkit-mask-image: url("../icons/icon=bookmark-line.png"); mask-image: url("../icons/icon=bookmark-line.png"); }
-.icon-bookmark-fill { -webkit-mask-image: url("../icons/icon=bookmark-fill.png"); mask-image: url("../icons/icon=bookmark-fill.png"); }
-.icon-calendar { -webkit-mask-image: url("../icons/icon=calendar-line.png"); mask-image: url("../icons/icon=calendar-line.png"); }
-.icon-location { -webkit-mask-image: url("../icons/icon=location-line.png"); mask-image: url("../icons/icon=location-line.png"); }
-.icon-group { -webkit-mask-image: url("../icons/icon=group.png"); mask-image: url("../icons/icon=group.png"); }
-.icon-down { -webkit-mask-image: url("../icons/icon=down-line.png"); mask-image: url("../icons/icon=down-line.png"); }
-.icon-right { -webkit-mask-image: url("../icons/icon=right-line.png"); mask-image: url("../icons/icon=right-line.png"); }
-.icon-add { -webkit-mask-image: url("../icons/icon=add.png"); mask-image: url("../icons/icon=add.png"); }
-.icon-home-line { -webkit-mask-image: url("../icons/icon=home-line.png"); mask-image: url("../icons/icon=home-line.png"); }
-.icon-home-fill { -webkit-mask-image: url("../icons/icon=home-fill.png"); mask-image: url("../icons/icon=home-fill.png"); }
-.icon-class-line { -webkit-mask-image: url("../icons/icon=class-line.png"); mask-image: url("../icons/icon=class-line.png"); }
-.icon-class-fill { -webkit-mask-image: url("../icons/icon=class-fill.png"); mask-image: url("../icons/icon=class-fill.png"); }
-.icon-mypage-line { -webkit-mask-image: url("../icons/icon=mypage-line.png"); mask-image: url("../icons/icon=mypage-line.png"); }
-.icon-mypage-fill { -webkit-mask-image: url("../icons/icon=mypage-fill.png"); mask-image: url("../icons/icon=mypage-fill.png"); }
 
 /* status bar */
 .status-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 24px 8px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
+  height: 44px;
+  background: #fff;
 }
-.status-bar .status-icons {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.status-bar svg { display: block; }
 
 /* header */
 .app-header {
@@ -358,11 +328,239 @@ body {
 .nav-item .icon { width: 22px; height: 22px; color: #a3a3a3; }
 .nav-item.active { color: var(--accent); }
 .nav-item.active .icon { color: var(--accent); }
+.nav-item.active img { filter: invert(46%) sepia(89%) saturate(1946%) hue-rotate(337deg) brightness(101%) contrast(101%); }
 .home-indicator {
   width: 134px;
   height: 5px;
-  background: #000;
+  background: transparent;
   border-radius: 3px;
   margin: 6px auto 8px;
-  opacity: 0.9;
+}
+
+/* ===== mypage ===== */
+.mypage-content { padding: 44px 20px 20px; }
+
+.profile-orbit {
+  position: relative;
+  width: 345px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.profile-orbit .track-img { display: block; width: 100%; height: auto; }
+.profile-orbit .avatar-circle {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #d4d4d4;
+}
+.sport-badge {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #8f8f8f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sport-badge img { width: 18px; height: 18px; filter: brightness(0) invert(1); }
+.sport-badge.pos-1 { top: 8px; left: 26px; }
+.sport-badge.pos-2 { top: 46px; right: 4px; }
+.sport-badge.pos-3 { bottom: 46px; left: 4px; }
+.sport-badge.pos-4 { bottom: 8px; right: 26px; }
+
+.profile-info {
+  position: absolute;
+  left: 50%;
+  top: 78px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.profile-name { font-size: 17px; font-weight: 800; color: var(--text-primary); }
+.profile-location { margin-top: 4px; font-size: 13px; color: var(--text-secondary); }
+.profile-edit-btn {
+  margin-top: 10px;
+  display: inline-flex;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: #f0f0f0;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #555;
+  cursor: pointer;
+}
+
+.mypage-list { padding: 8px 0; }
+.mypage-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 16px 20px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.mypage-list-item .label { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.mypage-list-item .icon-right { width: 16px; height: 16px; }
+
+.logout-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 18px 20px;
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* ===== class detail page ===== */
+.detail-hero {
+  min-height: 360px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #f4f4f4 0%, #c9c9c9 18%, #7a7a7a 42%, #2b2b2b 70%, #0d0d0d 100%);
+}
+
+.detail-hero-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 20px 18px;
+  flex: none;
+}
+.detail-hero-header h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #161616;
+}
+.detail-hero-header .back-btn { position: absolute; left: 20px; color: #161616; }
+.detail-hero-header .back-btn .icon-left { width: 22px; height: 22px; }
+.detail-hero-header .bookmark-btn {
+  position: absolute;
+  right: 20px;
+  top: auto;
+  width: auto;
+  height: auto;
+  background: none;
+}
+.detail-hero-header .bookmark-btn .icon { width: 20px; height: 20px; color: #161616; }
+.detail-hero-header .bookmark-btn.is-bookmarked .icon-bookmark-fill { color: var(--accent); }
+
+.detail-hero-info {
+  margin-top: auto;
+  padding: 0 20px 24px;
+}
+.detail-hero-info .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.detail-hero-info .tag-chip {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+}
+.detail-hero-info .detail-title { margin: 0 0 8px; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; color: #fff; }
+.detail-hero-info .detail-desc { margin: 0; font-size: 14px; color: rgba(255, 255, 255, 0.82); line-height: 1.5; }
+
+.detail-content { padding: 0 20px 32px; }
+
+.coach-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.coach-summary .coach-avatar { width: 38px; height: 38px; border-radius: 50%; background: #cfcfcf; flex: none; }
+.coach-summary-text { display: flex; align-items: baseline; gap: 6px; flex: 1; }
+.coach-summary .coach-name { font-size: 16px; font-weight: 700; }
+.coach-summary .coach-desc { font-size: 13.5px; color: var(--text-secondary); }
+.coach-summary .icon-right { width: 18px; height: 18px; color: #c2c2c2; }
+
+.detail-section { padding-top: 32px; }
+.detail-section h3 { margin: 0 0 14px; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; color: var(--text-primary); }
+.detail-section p { margin: 0 0 14px; font-size: 15px; color: var(--text-body); line-height: 1.7; }
+.detail-section p:last-child { margin-bottom: 0; }
+
+.info-list { display: flex; flex-direction: column; gap: 20px; }
+.info-label { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.info-label .icon { width: 17px; height: 17px; }
+.info-value { font-size: 15.5px; font-weight: 700; color: var(--text-primary); line-height: 1.55; }
+
+.curriculum-list { display: flex; flex-direction: column; gap: 10px; }
+.curriculum-item { background: #f7f7f7; border-radius: 14px; padding: 16px; }
+.curriculum-title { font-size: 15px; font-weight: 800; margin-bottom: 6px; color: var(--text-primary); }
+.curriculum-desc { font-size: 13.5px; color: var(--text-body); line-height: 1.6; }
+
+.prep-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--text-body); }
+
+.coach-card { background: #f7f7f7; border-radius: 16px; padding: 18px; }
+.coach-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.coach-card .coach-avatar.lg { width: 52px; height: 52px; border-radius: 14px; background: #cfcfcf; flex: none; }
+.coach-card-name { display: flex; align-items: center; gap: 4px; font-size: 15.5px; font-weight: 800; color: var(--text-primary); }
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #4f8ef7;
+  flex: none;
+}
+.verified-badge img { width: 9px; height: 9px; filter: brightness(0) invert(1); }
+.coach-card-sub { margin-top: 3px; font-size: 13px; color: var(--text-secondary); }
+.coach-card-bio { font-size: 13.5px; color: var(--text-body); line-height: 1.65; margin: 0 0 12px; }
+.coach-profile-link-wrap { display: flex; justify-content: flex-end; }
+.coach-profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.coach-profile-link .icon-right { width: 13px; height: 13px; }
+
+.detail-footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 20px 20px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #f2f2f2;
+}
+.price-block { display: flex; flex-direction: column; gap: 2px; }
+.price-per { font-size: 16px; font-weight: 800; color: var(--text-primary); }
+.price-total { font-size: 12px; color: var(--text-secondary); }
+.apply-btn {
+  flex: none;
+  padding: 14px 28px;
+  border-radius: 14px;
+  border: none;
+  background: #141414;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
 }
