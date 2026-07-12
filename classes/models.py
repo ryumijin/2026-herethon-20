@@ -26,6 +26,7 @@ class Class(models.Model):
         Sport, on_delete=models.PROTECT, related_name='classes'
     )
     title = models.CharField('제목', max_length=200)
+    one_line_intro = models.CharField('한 줄 소개', max_length=255, blank=True, default='')
     description = models.TextField('소개')
     curriculum = models.TextField('커리큘럼')
     level = models.CharField('난이도', max_length=50)

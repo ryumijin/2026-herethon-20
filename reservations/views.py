@@ -9,10 +9,12 @@ from .forms import AttendanceStatusForm, ReservationForm, ReservationStatusForm
 from .models import Attendance, Reservation
 
 
+# 본인 예약 또는 관리자(Staff)인지 확인
 def _own(user, obj):
     return user.is_staff or obj.user_id == user.id
 
 
+# 클래스 개설자(Host) 또는 관리자(Staff)인지 확인
 def _host(user, attendance):
     return user.is_staff or attendance.reservation.class_obj.host_id == user.id
 
@@ -23,7 +25,13 @@ def reservations(request):
     form = ReservationForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
-            schedule = get_object_or_404(ClassSchedule.objects.select_for_update().select_related('class_obj'), pk=form.cleaned_data['schedule_id'])
+            # select_for_update()로 동시성 버그 완벽 제어
+            schedule = get_object_or_404(
+                ClassSchedule.objects.select_for_update().select_related('class_obj'), 
+                pk=form.cleaned_data['schedule_id']
+            )
+            
+            # 비즈니스 로직 및 예외 처리 검증
             if schedule.class_obj.status != Class.Status.OPEN:
                 form.add_error(None, '모집 중인 클래스만 예약할 수 있습니다.')
             elif schedule.current_participants >= schedule.max_participants:
@@ -31,15 +39,24 @@ def reservations(request):
             elif Reservation.objects.filter(user=request.user, schedule=schedule).exclude(status=Reservation.Status.CANCELED).exists():
                 form.add_error(None, '이미 예약한 일정입니다.')
             else:
-                obj, _ = Reservation.objects.get_or_create(user=request.user, schedule=schedule, defaults={'class_obj': schedule.class_obj})
-                obj.class_obj = schedule.class_obj
-                obj.status = Reservation.Status.CONFIRMED
-                obj.save()
+                # 취소 후 재예약 시 기존 객체를 재활용하지 않고 새 객체로 깔끔하게 생성
+                obj = Reservation.objects.create(
+                    user=request.user,
+                    schedule=schedule,
+                    class_obj=schedule.class_obj,
+                    status=Reservation.Status.CONFIRMED
+                )
+                
+                # 참여 인원수 1 증가 및 반영
                 schedule.current_participants += 1
                 schedule.save(update_fields=['current_participants'])
-                Attendance.objects.get_or_create(reservation=obj, defaults={'status': Attendance.Status.ABSENT})
+                
+                # 출석부 데이터 초기 생성 (기본값: 결석)
+                Attendance.objects.create(reservation=obj, status=Attendance.Status.ABSENT)
+                
                 messages.success(request, '예약이 완료되었습니다.')
                 return redirect('reservation-detail', pk=obj.pk)
+                
     qs = Reservation.objects.select_related('user', 'class_obj', 'schedule')
     if not request.user.is_staff:
         qs = qs.filter(user=request.user)
@@ -53,9 +70,11 @@ def reservation_detail(request, pk):
     if not _own(request.user, obj):
         messages.error(request, '권한이 없습니다.')
         return redirect('reservation-list')
+        
     if request.POST.get('_method') == 'DELETE':
         obj.delete()
         return redirect('reservation-list')
+        
     form = ReservationStatusForm(request.POST or None, instance=obj)
     if request.method == 'POST' and form.is_valid():
         form.save()
@@ -75,6 +94,8 @@ def cancel_reservation(request, pk):
     else:
         obj.status = Reservation.Status.CANCELED
         obj.save(update_fields=['status'])
+        
+        # 인원수 차감
         if obj.schedule.current_participants > 0:
             obj.schedule.current_participants -= 1
             obj.schedule.save(update_fields=['current_participants'])
@@ -84,6 +105,11 @@ def cancel_reservation(request, pk):
 
 @login_required
 def attendances(request):
+    # 강사(선수) 권한이나 관리자가 아니면 내 정보(마이페이지)로 튕겨내기
+    if not (request.user.is_verified_athlete or request.user.is_staff):
+        messages.error(request, '강사 전용 메뉴입니다.')
+        return redirect('me')
+        
     qs = Attendance.objects.select_related('reservation__user', 'reservation__class_obj', 'reservation__schedule')
     if not request.user.is_staff:
         qs = qs.filter(reservation__class_obj__host=request.user)
@@ -97,9 +123,11 @@ def attendance_detail(request, pk):
     if not _host(request.user, obj):
         messages.error(request, '클래스 개설자만 관리할 수 있습니다.')
         return redirect('attendance-list')
+        
     if request.POST.get('_method') == 'DELETE':
         obj.delete()
         return redirect('attendance-list')
+        
     form = AttendanceStatusForm(request.POST or None, instance=obj)
     if request.method == 'POST' and form.is_valid():
         form.save()

@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,8 +17,13 @@ def _host_allowed(user, obj):
 
 def _forbidden(request, text='권한이 없습니다.'):
     messages.error(request, text)
+    # [팀 규칙 반영] 하이픈 스타일로 목록 리다이렉트
     return redirect('class-list')
 
+
+# ==========================================
+# 1. 종목(Sport) 관리
+# ==========================================
 
 @require_http_methods(['GET', 'POST'])
 def sports(request):
@@ -52,47 +57,69 @@ def sport_detail(request, pk):
     return render(request, 'classes/sport_detail.html', {'sport': sport, 'form': form})
 
 
+# ==========================================
+# 2. 클래스(Class) 탐색 및 조회
+# ==========================================
+
 @require_http_methods(['GET', 'POST'])
 def classes(request):
     if request.method == 'POST':
         if not request.user.is_authenticated:
             return redirect('login')
-        if not (request.user.is_staff or request.user.is_verified_athlete):
+        if not (request.user.is_staff or getattr(request.user, 'is_verified_athlete', False)):
             return _forbidden(request, '선수 인증 완료 사용자만 클래스를 개설할 수 있습니다.')
+            
         form = ClassForm(request.POST)
         if form.is_valid():
             obj = form.save(commit=False)
             obj.host = request.user
+            # 처음 생성 시에는 DRAFT(작성 중) 상태로 저장
+            obj.status = Class.Status.DRAFT 
             obj.save()
-            messages.success(request, '클래스를 만들었습니다.')
-            return redirect('class-detail', pk=obj.pk)
+            messages.success(request, '클래스가 임시 저장되었습니다! 미리보기에서 최종 게시를 해주세요.')
+            
+            return redirect('class-preview', pk=obj.pk)
+            
         return render(request, 'classes/class_form.html', {'form': form})
+        
     if request.GET.get('create') == '1' and request.user.is_authenticated:
         return render(request, 'classes/class_form.html', {'form': ClassForm()})
+        
+    # --- GET: 목록 조회 파트 ---
+    # 메인 목록에는 오직 공개된('OPEN') 클래스만 노출
     qs = Class.objects.select_related('host', 'sport').prefetch_related('images', 'schedules').filter(status=Class.Status.OPEN)
+    
     for key in ('sport', 'level', 'status'):
         if request.GET.get(key):
             qs = qs.filter(**{key: request.GET[key]})
+            
     q = request.GET.get('q') or request.GET.get('search')
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(description__icontains=q) | Q(location__icontains=q) | Q(sport__name__icontains=q))
+        
     if request.GET.get('region'):
         qs = qs.filter(location__icontains=request.GET['region'])
+        
     ordering = request.GET.get('ordering', '-created_at')
     qs = qs.order_by(ordering if ordering.lstrip('-') in ('created_at', 'price', 'capacity') else '-created_at')
+    
     return render(request, 'classes/class_list.html', {'classes': qs})
 
 
 @require_http_methods(['GET', 'POST'])
 def class_detail(request, pk):
     obj = get_object_or_404(Class.objects.select_related('host', 'sport').prefetch_related('images', 'schedules', 'notices', 'reviews__user'), pk=pk)
+    
+    # 현재 로그인 유저의 북마크(찜) 여부를 체크해서 템플릿에 전달
+    is_bookmarked = False
+    if request.user.is_authenticated:
+        is_bookmarked = SavedClass.objects.filter(user=request.user, class_obj=obj).exists()
+        
     editing = request.GET.get('edit') == '1'
     if request.method == 'POST':
         if not _host_allowed(request.user, obj):
             return _forbidden(request)
-        if request.POST.get('_method') == 'DELETE':
-            obj.delete()
-            return redirect('class-list')
+            
         form = ClassForm(request.POST, instance=obj)
         if form.is_valid():
             form.save()
@@ -101,24 +128,59 @@ def class_detail(request, pk):
         editing = True
     else:
         form = ClassForm(instance=obj)
-    return render(request, 'classes/class_detail.html', {'class_obj': obj, 'form': form, 'editing': editing})
+        
+    return render(request, 'classes/class_detail.html', {
+        'class_obj': obj, 
+        'form': form, 
+        'editing': editing,
+        'is_bookmarked': is_bookmarked
+    })
+
+
+
+@login_required
+@require_http_methods(['POST'])
+def class_delete(request, pk):
+    """
+    클래스 삭제 전용 뷰 (POST 단독 처리, hidden 우회 방식 없음)
+    """
+    obj = get_object_or_404(Class, pk=pk)
+    
+    if not _host_allowed(request.user, obj):
+        return _forbidden(request, '삭제 권한이 없습니다.')
+        
+    obj.delete()
+    messages.success(request, '클래스가 성공적으로 삭제되었습니다.')
+    return redirect('class-list')
+
+
+# ==========================================
+# 4. 강사 관리 기능 (미리보기, 내 클래스, 예약, 출석)
+# ==========================================
+
+@login_required
+def class_preview(request, pk):
+    """
+    4.1.2 클래스 개설 전 미리보기 및 최종 공개 처리
+    """
+    obj = get_object_or_404(Class, pk=pk)
+    if not _host_allowed(request.user, obj):
+        return _forbidden(request)
+        
+    if request.method == 'POST':
+        # 미리보기 화면에서 [게시하기] 버튼을 누르면 정식 OPEN 상태로 변환
+        obj.status = Class.Status.OPEN
+        obj.save(update_fields=['status', 'updated_at'])
+        messages.success(request, '클래스가 성공적으로 공개되었습니다! 🎉')
+        return redirect('class-detail', pk=obj.pk)
+        
+    return render(request, 'classes/class_preview.html', {'class_obj': obj})
 
 
 @login_required
 def my_classes(request):
     qs = Class.objects.select_related('sport').prefetch_related('images', 'schedules').filter(host=request.user)
     return render(request, 'classes/my_classes.html', {'classes': qs})
-
-
-@login_required
-@require_http_methods(['POST'])
-def publish_class(request, pk):
-    obj = get_object_or_404(Class, pk=pk)
-    if not _host_allowed(request.user, obj):
-        return _forbidden(request)
-    obj.status = Class.Status.OPEN
-    obj.save(update_fields=['status', 'updated_at'])
-    return redirect('class-detail', pk=pk)
 
 
 @login_required
@@ -137,6 +199,10 @@ def class_attendance(request, pk):
     qs = Attendance.objects.select_related('reservation__user').filter(reservation__class_obj=obj)
     return render(request, 'classes/class_attendance.html', {'class_obj': obj, 'attendances': qs})
 
+
+# ==========================================
+# 5. 연관 객체 관리 공통 로직 및 리뷰
+# ==========================================
 
 def _related(request, pk, model, form_class, template, list_name):
     obj = get_object_or_404(model, pk=pk) if pk else None
@@ -204,17 +270,26 @@ def reviews(request, pk=None):
     return render(request, 'classes/review_list.html', {'reviews': qs, 'review': obj, 'form': form})
 
 
+# ==========================================
+# 6. 북마크(찜) 처리 - 유저 보던 화면 유지형 갱신
+# ==========================================
+
 @login_required
-@require_http_methods(['GET', 'POST'])
+@require_http_methods(['POST'])
 def saved_classes(request, pk=None):
-    if request.method == 'POST':
-        if pk and request.POST.get('_method') == 'DELETE':
-            get_object_or_404(SavedClass, pk=pk, user=request.user).delete()
-        else:
-            try:
-                SavedClass.objects.create(user=request.user, class_obj_id=request.POST.get('class_id'))
-            except IntegrityError:
-                messages.info(request, '이미 저장한 클래스입니다.')
-        return redirect('saved-class-list')
-    qs = SavedClass.objects.select_related('class_obj__sport', 'class_obj__host').filter(user=request.user)
-    return render(request, 'classes/saved_list.html', {'saved_classes': qs})
+    """
+    3.2.2 북마크 처리 후 유저가 보던 상세 페이지로 복귀 (팀 규칙 하이픈 반영)
+    """
+    class_id = request.POST.get('class_id')
+    
+    if pk and request.POST.get('_method') == 'DELETE':
+        get_object_or_404(SavedClass, pk=pk, user=request.user).delete()
+        messages.success(request, '북마크가 취소되었습니다.')
+    else:
+        try:
+            SavedClass.objects.create(user=request.user, class_obj_id=class_id)
+            messages.success(request, '북마크에 등록되었습니다! ⭐')
+        except IntegrityError:
+            messages.info(request, '이미 저장한 클래스입니다.')
+            
+    #

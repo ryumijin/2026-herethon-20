@@ -18,9 +18,15 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
+    # 1. 관리자 대시보드 주소
     path('admin/', admin.site.urls),
-    path('accounts/', include('django.contrib.auth.urls')),
-    path('api/accounts/', include('accounts.urls')),
-    path('api/', include('classes.urls')),
-    path('api/', include('reservations.urls')),
+
+    # 2. 회원 관리 및 인증 관련 주소 
+    path('accounts/', include('accounts.urls')),
+
+    # 3. 클래스/스포츠 관련 주소 
+    path('classes/', include('classes.urls')),
+
+    # 4. 예약/출석 관련 주소 
+    path('reservations/', include('reservations.urls')),
 ]

@@ -1,1 +1,45 @@
-{% extends 'base.html' %}{% block content %}<h1>{{ class_obj.title }}</h1>{% if editing %}<form method="post">{% csrf_token %}{{ form.as_p }}<button>저장</button><button name="_method" value="DELETE">삭제</button></form>{% else %}<p>{{ class_obj.description }}</p><p>{{ class_obj.sport }} · {{ class_obj.location }} · {{ class_obj.price }}원</p><h2>일정</h2><ul>{% for schedule in class_obj.schedules.all %}<li>{{ schedule.start_time }} ~ {{ schedule.end_time }} ({{ schedule.current_participants }}/{{ schedule.max_participants }}){% if user.is_authenticated %}<form method="post" action="{% url 'reservation-list' %}">{% csrf_token %}<input type="hidden" name="schedule_id" value="{{ schedule.pk }}"><button>예약</button></form>{% endif %}</li>{% endfor %}</ul>{% if user == class_obj.host or user.is_staff %}<a href="?edit=1">수정</a><form method="post" action="{% url 'class-publish' class_obj.pk %}">{% csrf_token %}<button>공개</button></form>{% endif %}{% endif %}{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>{{ class_obj.title }}</h1>
+
+{% if editing %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button>저장</button>
+        <button name="_method" value="DELETE">삭제</button>
+    </form>
+{% else %}
+    <p><strong>{{ class_obj.one_line_intro }}</strong></p>
+
+    <p>{{ class_obj.description }}</p>
+    <p>{{ class_obj.sport }} · {{ class_obj.location }} · {{ class_obj.price }}원</p>
+
+    <h2>일정</h2>
+    <ul>
+        {% for schedule in class_obj.schedules.all %}
+            <li>
+                {{ schedule.start_time }} ~ {{ schedule.end_time }} ({{ schedule.current_participants }}/{{ schedule.max_participants }})
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'reservation-list' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="schedule_id" value="{{ schedule.pk }}">
+                        <button>예약</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if user == class_obj.host or user.is_staff %}
+        <a href="?edit=1">수정</a>
+        
+        <form method="post" action="{% url 'class-preview' class_obj.pk %}">
+            {% csrf_token %}
+            <button>공개</button>
+        </form>
+    {% endif %}
+
+{% endif %}
+{% endblock %}
