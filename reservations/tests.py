@@ -19,8 +19,9 @@ class ReservationViewTests(TestCase):
         )
 
     def test_reservation_list_requires_login(self):
+        # 비회원이 접근했을 때 로그인 주소로 올바르게 튕겨 나가는지 완벽 검증
         response = self.client.get(reverse('reservation-list'))
-        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, f"{reverse('login')}?next={reverse('reservation-list')}")
 
     def test_logged_in_reservation_list_renders_html(self):
         self.client.force_login(self.user)

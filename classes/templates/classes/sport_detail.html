@@ -1,1 +1,17 @@
-{% extends 'base.html' %}{% block content %}<h1>{{ sport.name }}</h1>{% if user.is_staff %}<form method="post">{% csrf_token %}{{ form.as_p }}<button>수정</button><button name="_method" value="DELETE">삭제</button></form>{% endif %}{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>{{ sport.name }}</h1>
+
+{% if user.is_staff %}
+    <form method="post">
+        {% csrf_token %}
+        
+        {{ form.as_p }}
+        
+        <button type="submit">수정</button>
+        <button type="submit" name="_method" value="DELETE">삭제</button>
+    </form>
+{% endif %}
+
+{% endblock %}

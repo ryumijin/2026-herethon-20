@@ -1,1 +1,14 @@
-{% extends 'base.html' %}{% block content %}<h1>회원가입</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button>가입</button></form>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>회원가입</h1>
+
+<form method="post">
+    {% csrf_token %}
+    
+    {{ form.as_p }}
+    
+    <button type="submit">가입</button>
+</form>
+
+{% endblock %}
