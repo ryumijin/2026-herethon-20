@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mypage · 선수 인증 신청</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="simple-header">
+      <button class="icon-btn back-btn" aria-label="뒤로가기">
+        <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
+      </button>
+      <h1>선수 인증</h1>
+    </header>
+
+    <div class="page-body">
+      <div class="verify-request-content">
+        <h2 class="verify-request-title">선수 경력을 인증해 주세요.</h2>
+        <p class="verify-request-desc">종목을 선택하고 선수 경력을 확인할 수 있는 자료를 제출해 주세요.</p>
+
+        <!-- 종목 선택 -->
+        <div class="field-group select-group">
+          <div class="field-label">종목 <span class="field-required">(필수)</span></div>
+          <button class="select-field" type="button">
+            <span class="select-value">축구</span>
+            <img class="icon icon-down" src="../../static/dashboard/icons/icon=down-line.png" alt="" />
+          </button>
+          <div class="select-dropdown">
+            <button class="select-option is-selected" data-value="축구" type="button">
+              축구
+              <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+            </button>
+            <button class="select-option" data-value="야구" type="button">
+              야구
+              <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+            </button>
+            <button class="select-option" data-value="농구" type="button">
+              농구
+              <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+            </button>
+            <button class="select-option" data-value="배드민턴" type="button">
+              배드민턴
+              <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+            </button>
+            <button class="select-option" data-value="기타(직접 입력)" type="button">
+              기타(직접 입력)
+              <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+            </button>
+          </div>
+        </div>
+
+        <!-- 증빙 자료 첨부 -->
+        <div class="field-group">
+          <div class="field-label">증빙 자료 첨부 <span class="field-required">(필수)</span></div>
+          <button class="upload-box">
+            <span class="upload-icon-circle">
+              <img src="../../static/dashboard/icons/icon=upload.png" alt="" />
+            </span>
+            <span class="upload-title">파일 업로드</span>
+            <span class="upload-hint">선수 등록증, 대회 기록 등 (PDF, JPG, PNG)</span>
+          </button>
+
+          <div class="file-row">
+            <img class="file-icon" src="../../static/dashboard/icons/icon=file.png" alt="" />
+            <div class="file-info">
+              <span class="file-name">선수 등록증.pdf</span>
+              <span class="file-size">1.2MB</span>
+            </div>
+            <button class="file-remove-btn" aria-label="파일 삭제">
+              <img src="../../static/dashboard/icons/icon=close-medium-line.png" alt="" />
+            </button>
+          </div>
+        </div>
+
+        <p class="form-note">제출한 자료는 인증 확인 용도로만 사용됩니다.</p>
+
+        <button class="verify-start-btn" data-href="verify_complete.html">인증 요청하기</button>
+      </div>
+    </div>
+
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>
