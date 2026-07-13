@@ -44,10 +44,10 @@
     });
   });
 
-  // 클래스 개설 버튼 (스텁)
+  // 클래스 개설 버튼
   document.querySelectorAll(".create-class-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      console.log("클래스 개설 플로우로 이동");
+      window.location.href = "class_create.html";
     });
   });
 
@@ -65,10 +65,64 @@
     });
   });
 
-  // 클래스 개설 카드 클릭 → 작성 방식 선택으로 이동 (스텁)
+  // 클래스 개설 카드 클릭 → 기본 정보 작성으로 이동
   document.querySelectorAll(".add-class-card").forEach(function (card) {
     card.addEventListener("click", function () {
-      console.log("클래스 개설 플로우로 이동");
+      window.location.href = "class_create.html";
+    });
+  });
+
+  // 난이도 선택 시 해당 상세 설명 입력창만 표시
+  document.querySelectorAll(".radio-group").forEach(function (group) {
+    function update() {
+      group.querySelectorAll(".radio-detail").forEach(function (d) {
+        d.classList.remove("is-visible");
+      });
+      var checked = group.querySelector('input[type="radio"]:checked');
+      if (checked) {
+        var label = checked.closest(".radio-option");
+        var next = label.nextElementSibling;
+        if (next && next.classList.contains("radio-detail")) {
+          next.classList.add("is-visible");
+        }
+      }
+    }
+    group.addEventListener("change", update);
+    update();
+  });
+
+  // 글자 수 카운터
+  document.querySelectorAll(".form-field").forEach(function (field) {
+    var counter = field.querySelector(".char-count");
+    var input = field.querySelector(".text-input, .textarea-input");
+    if (counter && input) {
+      var update = function () {
+        counter.textContent = input.value.length;
+      };
+      input.addEventListener("input", update);
+      update();
+    }
+  });
+
+  // 커리큘럼 항목 삭제
+  document.querySelectorAll(".curriculum-remove-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var item = btn.closest(".curriculum-form-item");
+      if (item) item.remove();
+    });
+  });
+
+  // 커리큘럼 추가 (스텁)
+  document.querySelectorAll(".add-curriculum-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      console.log("커리큘럼 항목 추가");
+    });
+  });
+
+  // 임시저장 / 다음 (스텁)
+  document.querySelectorAll(".btn-secondary, .btn-primary").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      console.log(btn.textContent.trim() + " 클릭");
     });
   });
 
@@ -89,7 +143,7 @@
       if (btn.dataset.href) {
         window.location.href = btn.dataset.href;
       } else {
-        console.log("선수 인증 신청 플로우로 이동");
+        console.log("이동:", btn.textContent.trim());
       }
     });
   });
@@ -127,6 +181,13 @@
     });
   });
 
+  // 선수 프로필 수정하기 (스텁)
+  document.querySelectorAll(".status-link-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      console.log("선수 프로필 수정 플로우로 이동");
+    });
+  });
+
   // 프로필 수정 버튼 (스텁)
   document.querySelectorAll(".profile-edit-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -138,6 +199,45 @@
   document.querySelectorAll(".logout-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
       console.log("로그아웃");
+    });
+  });
+
+  // 참여자 관리 탭 전환
+  document.querySelectorAll(".tab-item").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var row = tab.parentElement;
+      row.querySelectorAll(".tab-item").forEach(function (t) {
+        t.classList.remove("active");
+      });
+      tab.classList.add("active");
+
+      var panelName = tab.dataset.tab;
+      document.querySelectorAll(".tab-panel").forEach(function (panel) {
+        panel.classList.toggle("active", panel.dataset.panel === panelName);
+      });
+    });
+  });
+
+  // 회차 선택 (스텁: 표시만 전환)
+  document.querySelectorAll(".session-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var row = chip.parentElement;
+      row.querySelectorAll(".session-chip").forEach(function (c) {
+        c.classList.remove("is-selected");
+      });
+      chip.classList.add("is-selected");
+    });
+  });
+
+  // 출석 상태 토글
+  document.querySelectorAll(".attend-toggle").forEach(function (toggle) {
+    toggle.querySelectorAll(".attend-toggle-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        toggle.querySelectorAll(".attend-toggle-btn").forEach(function (b) {
+          b.classList.remove("is-active");
+        });
+        btn.classList.add("is-active");
+      });
     });
   });
 
