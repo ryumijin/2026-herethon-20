@@ -33,14 +33,14 @@
   // 내가 개설한 클래스 카드 클릭 → 클래스 관리로 이동
   document.querySelectorAll(".manage-class-card").forEach(function (card) {
     card.addEventListener("click", function () {
-      window.location.href = card.dataset.href;
+      if (card.dataset.href) window.location.href = card.dataset.href;
     });
   });
 
   // 출석 체크하기 (스텁)
   document.querySelectorAll(".attend-check-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      console.log("출석 체크 플로우로 이동");
+      window.location.href = "class_participants.html#attendance";
     });
   });
 
@@ -51,10 +51,14 @@
     });
   });
 
-  // 상세 페이지 뒤로가기
+  // 뒤로가기: 지정된 이전 페이지가 있으면 항상 그 페이지로, 없으면 브라우저 방문 기록상 이전 페이지로 이동
   document.querySelectorAll(".back-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      window.history.back();
+      if (btn.dataset.fallback) {
+        window.location.href = btn.dataset.fallback;
+      } else {
+        window.history.back();
+      }
     });
   });
 
@@ -119,10 +123,14 @@
     });
   });
 
-  // 임시저장 (스텁)
+  // 임시저장 / 홈으로
   document.querySelectorAll(".btn-secondary").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      console.log(btn.textContent.trim() + " 클릭");
+      if (btn.dataset.href) {
+        window.location.href = btn.dataset.href;
+      } else {
+        console.log(btn.textContent.trim() + " 클릭");
+      }
     });
   });
 
@@ -260,9 +268,31 @@
     });
   }
 
+  // 클래스 게시 확인 모달 열기/닫기
+  var publishConfirmOverlay = document.getElementById("publishConfirmOverlay");
+  var openPublishConfirmBtn = document.getElementById("openPublishConfirmBtn");
+  var publishCancelBtn = document.getElementById("publishCancelBtn");
+  if (openPublishConfirmBtn && publishConfirmOverlay) {
+    openPublishConfirmBtn.addEventListener("click", function () {
+      publishConfirmOverlay.classList.add("is-open");
+    });
+  }
+  if (publishCancelBtn && publishConfirmOverlay) {
+    publishCancelBtn.addEventListener("click", function () {
+      publishConfirmOverlay.classList.remove("is-open");
+    });
+  }
+
+  // 닫기(X) 버튼
+  document.querySelectorAll(".close-btn[data-href]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      window.location.href = btn.dataset.href;
+    });
+  });
+
   // 다음 / 미리보기 등 폼 제출
   document.querySelectorAll(".btn-primary").forEach(function (btn) {
-    if (btn.id === "intentSubmitBtn" || btn.id === "noticeSubmitBtn") return;
+    if (btn.id === "intentSubmitBtn" || btn.id === "noticeSubmitBtn" || btn.id === "openPublishConfirmBtn") return;
     btn.addEventListener("click", function () {
       if (btn.dataset.href) {
         window.location.href = btn.dataset.href;
@@ -357,20 +387,36 @@
   }
 
   // 종목 선택 드롭다운
-  document.querySelectorAll(".select-field").forEach(function (field) {
-    field.addEventListener("click", function () {
-      field.closest(".select-group").classList.toggle("is-open");
+  document.querySelectorAll(".select-toggle, .select-value").forEach(function (el) {
+    el.addEventListener("click", function () {
+      el.closest(".select-group").classList.toggle("is-open");
     });
   });
   document.querySelectorAll(".select-option").forEach(function (opt) {
     opt.addEventListener("click", function () {
       var group = opt.closest(".select-group");
-      group.querySelector(".select-value").textContent = opt.dataset.value;
       group.querySelectorAll(".select-option").forEach(function (o) {
         o.classList.remove("is-selected");
       });
       opt.classList.add("is-selected");
       group.classList.remove("is-open");
+
+      var valueInput = group.querySelector(".select-value-input");
+      if (opt.dataset.custom === "true" && valueInput) {
+        group.classList.add("is-custom");
+        valueInput.value = "";
+        valueInput.focus();
+      } else {
+        group.classList.remove("is-custom");
+        group.querySelector(".select-value").textContent = opt.dataset.value;
+      }
+    });
+  });
+
+  // 종목 직접 입력 필드에서 바로 타이핑
+  document.querySelectorAll(".select-value-input").forEach(function (input) {
+    input.addEventListener("click", function (e) {
+      e.stopPropagation();
     });
   });
 
@@ -425,6 +471,12 @@
       });
     });
   });
+
+  // URL 해시로 특정 탭 열기 (예: class_participants.html#attendance)
+  if (window.location.hash) {
+    var targetTab = document.querySelector('.tab-item[data-tab="' + window.location.hash.slice(1) + '"]');
+    if (targetTab) targetTab.click();
+  }
 
   // 회차 선택 (스텁: 표시만 전환)
   document.querySelectorAll(".session-chip").forEach(function (chip) {

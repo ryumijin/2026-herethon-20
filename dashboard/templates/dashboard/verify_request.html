@@ -13,7 +13,7 @@
 
     <!-- 헤더 -->
     <header class="simple-header">
-      <button class="icon-btn back-btn" aria-label="뒤로가기">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="verify_intro.html">
         <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
       </button>
       <h1>선수 인증</h1>
@@ -27,10 +27,13 @@
         <!-- 종목 선택 -->
         <div class="field-group select-group">
           <div class="field-label">종목 <span class="field-required">(필수)</span></div>
-          <button class="select-field" type="button">
+          <div class="select-field">
             <span class="select-value">축구</span>
-            <img class="icon icon-down" src="../../static/dashboard/icons/icon=down-line.png" alt="" />
-          </button>
+            <input class="select-value-input" type="text" placeholder="종목명을 입력해 주세요." />
+            <button class="select-toggle" type="button" aria-label="종목 선택">
+              <img class="icon icon-down" src="../../static/dashboard/icons/icon=down-line.png" alt="" />
+            </button>
+          </div>
           <div class="select-dropdown">
             <button class="select-option is-selected" data-value="축구" type="button">
               축구
@@ -48,7 +51,7 @@
               배드민턴
               <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
             </button>
-            <button class="select-option" data-value="기타(직접 입력)" type="button">
+            <button class="select-option" data-value="기타(직접 입력)" data-custom="true" type="button">
               기타(직접 입력)
               <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
             </button>

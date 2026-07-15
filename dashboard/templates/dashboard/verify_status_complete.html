@@ -13,7 +13,7 @@
 
     <!-- 헤더 -->
     <header class="simple-header">
-      <button class="icon-btn back-btn" aria-label="뒤로가기">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="mypage_before.html">
         <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
       </button>
       <h1>선수 인증</h1>
@@ -43,7 +43,8 @@
       </div>
     </div>
 
-    <div class="status-footer">
+    <div class="status-footer two-btn">
+      <button class="btn-secondary" data-href="mypage_before.html">홈으로</button>
       <button class="verify-start-btn" data-href="class_create_intent.html">
         <img src="../../static/dashboard/icons/icon=add.png" alt="" />
         클래스 만들기

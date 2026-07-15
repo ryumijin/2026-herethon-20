@@ -1,3 +1,5 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+
 :root {
   --accent: #ff5a36;
   --text-primary: #141414;
@@ -26,7 +28,7 @@ body {
     "Malgun Gothic",
     sans-serif;
   color: var(--text-primary);
-  padding: 32px 0;
+  padding: 0;
 }
 
 .phone {
@@ -56,8 +58,7 @@ body {
 
 /* status bar */
 .status-bar {
-  height: 44px;
-  background: #fff;
+  display: none;
 }
 
 /* header */
@@ -200,8 +201,8 @@ body {
   position: absolute;
   top: 36px;
   left: 12px;
-  background: rgba(255, 255, 255, 0.3);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.85);
+  color: #333;
   font-size: 11px;
   font-weight: 700;
   padding: 3px 9px;
@@ -223,13 +224,13 @@ body {
   height: 176px;
   border-radius: var(--radius-md);
   border: none;
-  background: #ececec;
+  background: #d9ff4d;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #888;
+  color: #1a1a1a;
   cursor: pointer;
 }
 .add-class-card .icon-add {
@@ -239,7 +240,7 @@ body {
 .add-class-card span {
   font-size: 13px;
   font-weight: 700;
-  color: #5c5c5c;
+  color: #1a1a1a;
   text-align: center;
 }
 
@@ -262,6 +263,20 @@ body {
   color: #fff;
   cursor: pointer;
   background: linear-gradient(to bottom, #e8e8e8 0%, #9a9a9a 45%, #3d3d3d 100%);
+  background-size: cover;
+  background-position: center;
+}
+.class-card.photo-1 {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.05) 25%, rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.82) 100%),
+    url("../icons/클래스1.png");
+}
+.class-card.photo-2 {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.05) 25%, rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.82) 100%),
+    url("../icons/클래스2.png");
+}
+.class-card.photo-3 {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.05) 25%, rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.82) 100%),
+    url("../icons/클래스3.png");
 }
 
 .class-card .meta-row {
@@ -279,8 +294,8 @@ body {
 .class-card .meta-item .icon {
   width: 13px;
   height: 13px;
-  color: #fff;
   opacity: 0.9;
+  filter: brightness(0) invert(1);
 }
 .bookmark-btn {
   position: absolute;
@@ -336,6 +351,7 @@ body {
   height: 26px;
   border-radius: 50%;
   background: #d9d9d9;
+  object-fit: cover;
   flex: none;
 }
 .class-card .coach-name {
@@ -384,11 +400,7 @@ body {
     brightness(101%) contrast(101%);
 }
 .home-indicator {
-  width: 134px;
-  height: 5px;
-  background: transparent;
-  border-radius: 3px;
-  margin: 6px auto 8px;
+  display: none;
 }
 
 /* ===== mypage ===== */
@@ -409,69 +421,40 @@ body {
 }
 .profile-orbit .avatar-circle {
   position: absolute;
-  top: -34px;
+  top: -30px;
   left: 50%;
   transform: translateX(-50%);
-  width: 96px;
-  height: 96px;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
+  object-fit: cover;
   background: #d4d4d4;
-}
-.sport-badge {
-  position: absolute;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #8f8f8f;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.sport-badge img {
-  width: 18px;
-  height: 18px;
-  filter: brightness(0) invert(1);
-}
-.sport-badge.pos-1 {
-  top: 8px;
-  left: 26px;
-}
-.sport-badge.pos-2 {
-  top: 46px;
-  right: 4px;
-}
-.sport-badge.pos-3 {
-  bottom: 46px;
-  left: 4px;
-}
-.sport-badge.pos-4 {
-  bottom: 8px;
-  right: 26px;
+  box-shadow: 0 0 0 3px #fff;
 }
 
 .profile-info {
   position: absolute;
   left: 50%;
-  top: 78px;
+  top: 88px;
   transform: translateX(-50%);
   text-align: center;
 }
 .profile-name {
   font-size: 17px;
   font-weight: 800;
-  color: var(--text-primary);
+  color: #fff;
 }
 .profile-location {
   margin-top: 4px;
   font-size: 13px;
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.85);
 }
 .profile-edit-btn {
   margin-top: 10px;
   display: inline-flex;
   padding: 6px 14px;
   border-radius: 20px;
-  background: #f0f0f0;
+  background: #fff;
   border: none;
   font-size: 12.5px;
   font-weight: 600;
@@ -495,9 +478,9 @@ body {
   cursor: pointer;
 }
 .mypage-list-item .label {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 .mypage-list-item .icon-right {
   width: 16px;
@@ -666,6 +649,36 @@ body {
   font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
+}
+.select-value {
+  flex: 1;
+  cursor: pointer;
+}
+.select-value-input {
+  display: none;
+  flex: 1;
+  border: none;
+  outline: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+.select-group.is-custom .select-value {
+  display: none;
+}
+.select-group.is-custom .select-value-input {
+  display: block;
+}
+.select-toggle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  background: none;
   cursor: pointer;
 }
 .select-field .icon-down {
@@ -733,9 +746,9 @@ body {
   gap: 8px;
   width: 100%;
   padding: 26px 16px;
-  border: 1.5px dashed #d8d8d8;
+  border: 1.5px dashed var(--accent);
   border-radius: 14px;
-  background: #fafafa;
+  background: rgba(255, 90, 54, 0.06);
   cursor: pointer;
 }
 .upload-box .upload-icon-circle {
@@ -885,8 +898,8 @@ body {
   padding: 10px 16px;
   border-radius: 20px;
   border: none;
-  background: #4a4a4a;
-  color: #fff;
+  background: #d9ff4d;
+  color: #1a1a1a;
   font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
@@ -894,7 +907,6 @@ body {
 .create-class-btn img {
   width: 14px;
   height: 14px;
-  filter: brightness(0) invert(1);
 }
 
 .section-label {
@@ -915,6 +927,16 @@ body {
   background: #fff;
   text-align: left;
   cursor: pointer;
+}
+.manage-class-card.is-active {
+  border-color: transparent;
+  background: #d9ff4d;
+}
+.manage-class-card + .manage-class-card {
+  margin-top: 12px;
+}
+.past-classes-label {
+  margin-top: 28px;
 }
 .manage-class-card .card-chevron {
   position: absolute;
@@ -1004,8 +1026,8 @@ body {
   padding: 12px;
   border-radius: 12px;
   border: none;
-  background: #9a9a9a;
-  color: #fff;
+  background: #d9ff4d;
+  color: #1a1a1a;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
@@ -1026,7 +1048,7 @@ body {
 }
 .form-progress-fill {
   height: 100%;
-  background: #4a4a4a;
+  background: var(--accent);
   border-radius: 2px;
 }
 
@@ -1285,7 +1307,7 @@ body {
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: #4a4a4a;
+  accent-color: var(--accent);
 }
 .radio-option span {
   font-size: 14.5px;
@@ -1308,6 +1330,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 90, 54, 0.06);
 }
 .curriculum-form-row {
   display: flex;
@@ -1328,7 +1353,7 @@ body {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 1px solid var(--border);
+  border: none;
   background: #fff;
   display: flex;
   align-items: center;
@@ -1338,6 +1363,7 @@ body {
 .curriculum-remove-btn img {
   width: 14px;
   height: 14px;
+  filter: invert(46%) sepia(89%) saturate(1946%) hue-rotate(337deg) brightness(101%) contrast(101%);
 }
 
 .add-curriculum-btn {
@@ -1345,7 +1371,7 @@ body {
   padding: 12px;
   border-radius: 12px;
   border: none;
-  background: #ececec;
+  background: rgba(255, 90, 54, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1354,6 +1380,7 @@ body {
 .add-curriculum-btn img {
   width: 20px;
   height: 20px;
+  filter: invert(46%) sepia(89%) saturate(1946%) hue-rotate(337deg) brightness(101%) contrast(101%);
 }
 
 .form-footer {
@@ -1456,8 +1483,8 @@ body {
   padding: 10px 16px;
   border-radius: 20px;
   border: none;
-  background: #4a4a4a;
-  color: #fff;
+  background: #d9ff4d;
+  color: #1a1a1a;
   font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
@@ -1465,7 +1492,6 @@ body {
 .notice-create-btn img {
   width: 14px;
   height: 14px;
-  filter: brightness(0) invert(1);
 }
 
 .notice-list {
@@ -1639,8 +1665,8 @@ body {
   cursor: pointer;
 }
 .session-chip.is-selected {
-  background: #f0f0f0;
-  border-color: #bbb;
+  background: #fff;
+  border-color: var(--accent);
 }
 .session-chip .num {
   display: block;
@@ -1686,6 +1712,14 @@ body {
   background: #fff;
   border: 1px solid var(--border);
   color: var(--text-primary);
+}
+.summary-pill.status-present {
+  background: #d9ff4d;
+  color: #1a1a1a;
+}
+.summary-pill.status-absent {
+  background: rgba(255, 90, 54, 0.15);
+  color: var(--accent);
 }
 
 .attendance-list {
@@ -1737,9 +1771,13 @@ body {
   background: #fff;
   border-color: var(--text-primary);
 }
-.attend-toggle-btn.status-present.is-active,
+.attend-toggle-btn.status-present.is-active {
+  background: #d9ff4d;
+  color: #1a1a1a;
+}
 .attend-toggle-btn.status-absent.is-active {
-  background: #c2c2c2;
+  background: rgba(255, 90, 54, 0.15);
+  color: var(--accent);
 }
 
 /* ===== 인증 상태 확인 ===== */
@@ -1758,14 +1796,21 @@ body {
 .status-icon-wrap img {
   width: 34px;
   height: 34px;
+  filter: invert(46%) sepia(89%) saturate(1946%) hue-rotate(337deg) brightness(101%) contrast(101%);
 }
 .status-icon-pending {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 3px solid #e2e2e2;
-  border-top-color: #8f8f8f;
-  border-right-color: #8f8f8f;
+  border: 2px dashed var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.status-icon-pending img {
+  width: 16px;
+  height: 16px;
+  filter: invert(46%) sepia(89%) saturate(1946%) hue-rotate(337deg) brightness(101%) contrast(101%);
 }
 .status-title {
   margin: 0 0 10px;
@@ -1817,7 +1862,7 @@ body {
   margin-top: 16px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #f7f7f7;
+  background: rgba(255, 90, 54, 0.08);
   text-align: left;
   font-size: 12.5px;
   color: var(--text-secondary);
@@ -1831,13 +1876,24 @@ body {
   background: none;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--accent);
   cursor: pointer;
 }
 
 .status-footer {
   flex: none;
   padding: 0 20px 20px;
+}
+.status-footer.two-btn {
+  display: flex;
+  gap: 10px;
+}
+.status-footer.two-btn .btn-secondary {
+  flex: none;
+}
+.status-footer.two-btn .verify-start-btn {
+  flex: 1;
+  width: auto;
 }
 .status-footer .verify-start-btn {
   margin-top: 0;
@@ -1849,6 +1905,71 @@ body {
 .status-footer .verify-start-btn img {
   width: 14px;
   height: 14px;
+}
+
+/* ===== 클래스 게시 (미리보기 / 확인 / 완료) ===== */
+.preview-badge {
+  align-self: center;
+  margin-top: 16px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.publish-confirm-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  align-items: center;
+  justify-content: center;
+  padding: 0 32px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.publish-confirm-overlay.is-open {
+  display: flex;
+}
+.publish-confirm-card {
+  width: 100%;
+  padding: 24px 20px;
+  border-radius: 18px;
+  background: #fff;
+  text-align: center;
+}
+.publish-confirm-card h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.publish-confirm-card p {
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.publish-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+.publish-confirm-actions .btn-secondary,
+.publish-confirm-actions .btn-primary {
+  flex: 1;
+  width: auto;
+}
+
+.publish-complete-header {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 20px;
+}
+.close-btn img {
+  width: 18px;
+  height: 18px;
 }
 
 /* ===== class detail page ===== */
@@ -1865,6 +1986,18 @@ body {
     #2b2b2b 70%,
     #0d0d0d 100%
   );
+}
+.detail-hero.detail-hero-photo-2 {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.05) 25%, rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.82) 100%),
+    url("../icons/클래스2.png");
+  background-size: cover;
+  background-position: center;
+}
+.detail-hero-photo-2 .detail-hero-header h1 { color: #fff; }
+.detail-hero-photo-2 .detail-hero-header .back-btn { color: #fff; }
+.detail-hero-photo-2 .detail-hero-header .back-btn .icon-left,
+.detail-hero-photo-2 .detail-hero-header .bookmark-btn .icon {
+  filter: brightness(0) invert(1);
 }
 
 .detail-hero-header {
@@ -1956,6 +2089,7 @@ body {
   height: 38px;
   border-radius: 50%;
   background: #cfcfcf;
+  object-fit: cover;
   flex: none;
 }
 .coach-summary-text {
@@ -2071,6 +2205,7 @@ body {
   height: 52px;
   border-radius: 14px;
   background: #cfcfcf;
+  object-fit: cover;
   flex: none;
 }
 .coach-card-name {
@@ -2136,7 +2271,7 @@ body {
   margin: 0 20px 20px;
   padding: 16px 18px;
   border-radius: 16px;
-  background: #f2f2f2;
+  background: #d9ff4d;
 }
 .price-block {
   display: flex;

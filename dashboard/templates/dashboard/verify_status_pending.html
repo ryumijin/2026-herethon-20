@@ -13,7 +13,7 @@
 
     <!-- 헤더 -->
     <header class="simple-header">
-      <button class="icon-btn back-btn" aria-label="뒤로가기">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="mypage_before.html">
         <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
       </button>
       <h1>선수 인증</h1>
@@ -21,7 +21,11 @@
 
     <div class="page-body">
       <div class="status-content">
-        <span class="status-icon-wrap"><span class="status-icon-pending"></span></span>
+        <span class="status-icon-wrap">
+          <span class="status-icon-pending">
+            <img src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+          </span>
+        </span>
         <h2 class="status-title">인증 정보를 검토하고 있어요</h2>
         <p class="status-desc">제출한 선수 경력 자료를 확인하고 있습니다.<br />검토가 완료되면 인증 결과를 알려드릴게요.</p>
 
