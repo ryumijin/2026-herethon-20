@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>{{ class_obj.title }} 예약자</h1>
+
+<ul>
+    {% for item in reservations %}
+        <li>
+            {{ item.user.nickname }} · 
+            {{ item.schedule.start_time }} · 
+            {{ item.get_status_display }}
+        </li>
+    {% endfor %}
+</ul>
+
+{% endblock %}

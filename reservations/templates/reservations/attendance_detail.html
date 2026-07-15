@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>출석 수정</h1>
+
+<p>
+    {{ attendance.reservation.user.nickname }} · {{ attendance.reservation.class_obj.title }}
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    
+    {{ form.as_p }}
+    
+    <button type="submit">저장</button>
+    <button type="submit" name="_method" value="DELETE">삭제</button>
+</form>
+
+{% endblock %}

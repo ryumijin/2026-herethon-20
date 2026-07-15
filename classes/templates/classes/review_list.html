@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>리뷰</h1>
+
+<!-- ⭐️ 리뷰 목록 영역 -->
+<ul>
+    {% for item in reviews %}
+        <li>
+            {{ item.class_obj }} · 
+            {{ item.user.nickname }} · 
+            {{ item.rating }}점 · 
+            {{ item.content }}
+        </li>
+    {% endfor %}
+</ul>
+
+<!-- ✍️ 리뷰 작성 폼 영역 (로그인 유저 전용) -->
+{% if user.is_authenticated %}
+    <form method="post">
+        {% csrf_token %}
+        
+        <!-- 새로운 리뷰를 작성할 때만 클래스 ID 입력창 노출 -->
+        {% if not review %}
+            <input name="class_id" placeholder="클래스 ID" required>
+        {% endif %}
+        
+        {{ form.as_p }}
+        
+        <button type="submit">저장</button>
+    </form>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>{{ reservation.class_obj.title }} 예약</h1>
+
+<p>
+    {{ reservation.schedule.start_time }} · {{ reservation.get_status_display }}
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    
+    {{ form.as_p }}
+    
+    <button type="submit">상태 저장</button>
+    <button type="submit" name="_method" value="DELETE">삭제</button>
+</form>
+
+<form method="post" action="{% url 'reservation-cancel' reservation.pk %}">
+    {% csrf_token %}
+    
+    <button type="submit">예약 취소</button>
+</form>
+
+{% endblock %}
