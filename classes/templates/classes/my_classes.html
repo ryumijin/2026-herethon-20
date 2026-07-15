@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load text_filters %}
 {% block title %}내가 개설한 클래스{% endblock %}
 {% block header %}
 {% url 'class-list' as back_url %}
@@ -16,14 +17,14 @@
 <div class="section-label">현재 운영 중인 클래스</div>
 {% for item in classes %}
   {% if item.status == 'OPEN' %}
-    <a class="manage-class-card is-active" href="{% url 'class-detail' item.pk %}">
-      <span class="badge-status">모집 중</span>
+    <a class="manage-class-card is-active" href="{% url 'class-detail' item.pk %}?manage=1">
+      <span class="badge-status">진행 중</span>
       <img class="card-chevron" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
       <div class="card-title">{{ item.title }}</div>
       <div class="card-next">
         <img class="icon" src="{% static 'dashboard/icons/icon=calendar-line.png' %}" alt="" />
         {% with schedule=item.schedules.first %}
-          {% if schedule %}다음 수업 {{ schedule.start_time|date:"n/j(D) H:i" }}{% else %}일정 미등록{% endif %}
+          {% if schedule %}다음 수업 {{ schedule.start_time|date:"n/j" }}({{ schedule.start_time|weekday_kr|slice:":1" }}) {{ schedule.start_time|date:"A g:i" }}{% else %}일정 미등록{% endif %}
         {% endwith %}
       </div>
     </a>
@@ -35,7 +36,7 @@
 <div class="section-label past-classes-label">작성 중인 클래스</div>
 {% for item in classes %}
   {% if item.status == 'DRAFT' %}
-    <a class="manage-class-card" href="{% url 'class-detail' item.pk %}">
+    <a class="manage-class-card" href="{% url 'class-preview' item.pk %}">
       <span class="badge-status">임시 저장</span>
       <img class="card-chevron" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
       <div class="card-title">{{ item.title }}</div>
@@ -50,13 +51,15 @@
 <div class="section-label past-classes-label">지난 클래스</div>
 {% for item in classes %}
   {% if item.status == 'FINISHED' or item.status == 'CLOSED' %}
-    <a class="manage-class-card" href="{% url 'class-detail' item.pk %}">
+    <a class="manage-class-card" href="{% url 'class-detail' item.pk %}?manage=1">
       <span class="badge-status">{{ item.get_status_display }}</span>
       <img class="card-chevron" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
       <div class="card-title">{{ item.title }}</div>
       <div class="card-next">
         <img class="icon" src="{% static 'dashboard/icons/icon=calendar-line.png' %}" alt="" />
-        {{ item.updated_at|date:"Y년 n월 j일" }}
+        {% with schedule=item.schedules.first %}
+          {% if schedule %}{{ schedule.start_time|date:"Y년 n월 j일" }} – {{ schedule.end_time|date:"Y년 n월 j일" }}{% else %}{{ item.updated_at|date:"Y년 n월 j일" }}{% endif %}
+        {% endwith %}
       </div>
     </a>
   {% endif %}

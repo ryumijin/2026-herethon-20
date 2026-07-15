@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from classes.models import Class, ClassSchedule
@@ -133,3 +134,34 @@ def attendance_detail(request, pk):
         form.save()
         return redirect('attendance-detail', pk=pk)
     return render(request, 'reservations/attendance_detail.html', {'attendance': obj, 'form': form})
+
+
+@login_required
+@require_http_methods(['POST'])
+def attendance_mark(request):
+    """
+    회차별 출석 체크: 회차(session_number)에 해당하는 Attendance가 없으면 생성하고, 있으면 상태만 갱신한다.
+    """
+    reservation = get_object_or_404(Reservation.objects.select_related('class_obj'), pk=request.POST.get('reservation_id'))
+    if not (request.user.is_staff or reservation.class_obj.host_id == request.user.id):
+        messages.error(request, '클래스 개설자만 관리할 수 있습니다.')
+        return redirect('class-attendance', pk=reservation.class_obj_id)
+
+    session_number = request.POST.get('session_number') or 1
+
+    if request.POST.get('_method') == 'DELETE':
+        # 미체크로 되돌리기: 기록 자체를 삭제한다 (미체크 = 레코드 없음)
+        Attendance.objects.filter(reservation=reservation, session_number=session_number).delete()
+    else:
+        status = request.POST.get('status')
+        if status not in Attendance.Status.values:
+            messages.error(request, '잘못된 요청입니다.')
+            return redirect('class-attendance', pk=reservation.class_obj_id)
+        Attendance.objects.update_or_create(
+            reservation=reservation,
+            session_number=session_number,
+            defaults={'status': status},
+        )
+
+    url = reverse('class-attendance', kwargs={'pk': reservation.class_obj_id})
+    return redirect(f'{url}?session={session_number}')

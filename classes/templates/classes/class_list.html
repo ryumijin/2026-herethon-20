@@ -20,10 +20,27 @@
       <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
     </a>
   </div>
+
+  <div class="my-class-scroll">
+    {% for my_item in user.hosted_classes.all %}
+      <a class="my-class-card" href="{% url 'class-detail' my_item.pk %}">
+        <div class="badge-count"><img class="icon icon-group" src="{% static 'dashboard/icons/icon=group.png' %}" alt="" />{{ my_item.schedules.first.current_participants|default:0 }}/{{ my_item.capacity }}</div>
+        {% if my_item.status == 'DRAFT' %}
+          <div class="badge-draft">임시 저장</div>
+        {% endif %}
+        <div class="my-class-title">{{ my_item.title }}</div>
+      </a>
+    {% endfor %}
+    <a class="add-class-card" href="{% url 'class-list' %}?create=1">
+      <img class="icon icon-add" src="{% static 'dashboard/icons/icon=add.png' %}" alt="" />
+      <span>클래스<br />개설</span>
+    </a>
+  </div>
 {% endif %}
 
 <div class="section-header">
   <h2>모집 중인 클래스</h2>
+  <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
 </div>
 
 <div class="filter-row">

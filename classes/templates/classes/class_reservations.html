@@ -3,17 +3,17 @@
 {% block title %}참여자 관리{% endblock %}
 {% block header %}
 {% url 'class-detail' class_obj.pk as back_url %}
-{% include 'components/simple_header.html' with title="참여자 관리" back_url=back_url %}
+{% include 'components/simple_header.html' with title="참여자 관리" back_url=back_url|add:"?manage=1" %}
 <div class="tab-row">
   <span class="tab-item active">참여자 명단</span>
-  <a class="tab-item" href="{% url 'class-attendance' class_obj.pk %}" style="text-decoration:none; text-align:center;">회차별 출석</a>
+  <a class="tab-item" href="{% url 'class-attendance' class_obj.pk %}">회차별 출석</a>
 </div>
 {% endblock %}
 {% block content %}
 <div class="participants-content">
   <div class="participants-heading">참여자 {{ reservations|length }}명 <span class="sub">모집 인원 {{ class_obj.capacity }}명</span></div>
   <div class="participant-list">
-    {% for item in reservations %}
+    {% for item in reservations|dictsort:"reserved_at" %}
       <div class="participant-card">
         {% if item.user.profile_image %}
           <img class="participant-avatar" src="{{ item.user.profile_image }}" alt="" style="border-radius:50%; object-fit:cover;" />
@@ -22,7 +22,7 @@
         {% endif %}
         <div class="participant-info">
           <span class="participant-name">{{ item.user.nickname }}</span>
-          <span class="participant-date">{{ item.schedule.start_time|date:"n월 j일" }} 일정 · {{ item.get_status_display }} · {{ item.reserved_at|date:"n월 j일" }} 신청</span>
+          <span class="participant-date">{{ item.reserved_at|date:"n월 j일" }} 신청</span>
         </div>
       </div>
     {% empty %}

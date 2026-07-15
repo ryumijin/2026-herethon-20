@@ -1,0 +1,30 @@
+{% load text_filters %}
+<section class="detail-section">
+  <h3>{% with s=class_obj.schedules.first %}{% if s %}{{ s|weeks_count }}{% else %}0{% endif %}{% endwith %}주 동안 이렇게 배워요</h3>
+  <div class="curriculum-list">
+    {% for week in weeks_raw|split:'||' %}
+      {% with week_parts=week|split:'::' %}
+        <div class="curriculum-item">
+          <div class="curriculum-title">{{ week_parts.0 }}</div>
+          <div class="curriculum-desc">{{ week_parts.1 }}</div>
+        </div>
+      {% endwith %}
+    {% endfor %}
+  </div>
+</section>
+{% if goal_text %}
+  <section class="detail-section">
+    <h3>클래스 목표</h3>
+    <p>{{ goal_text }}</p>
+  </section>
+{% endif %}
+{% if prep_raw %}
+  <section class="detail-section">
+    <h3>준비물</h3>
+    <ul class="prep-list">
+      {% for item in prep_raw|split:'||' %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}

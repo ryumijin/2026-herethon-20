@@ -49,8 +49,16 @@ class Attendance(models.Model):
     reservation = models.ForeignKey(
         Reservation, on_delete=models.CASCADE, related_name='attendances'
     )
+    session_number = models.PositiveIntegerField('회차', default=1)
     status = models.CharField('상태', max_length=10, choices=Status.choices)
     checked_at = models.DateTimeField('확인 시간', auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['reservation', 'session_number'], name='unique_reservation_session'
+            )
+        ]
 
     def __str__(self):
         return f'{self.reservation} - {self.get_status_display()}'

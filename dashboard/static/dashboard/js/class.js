@@ -1,6 +1,15 @@
 (function () {
   "use strict";
 
+  // 글자수 카운터 (실제 input/textarea의 maxlength 기준으로 실시간 반영)
+  document.querySelectorAll(".char-count[data-count-for]").forEach(function (counter) {
+    var input = document.getElementById(counter.dataset.countFor);
+    if (!input) return;
+    input.addEventListener("input", function () {
+      counter.textContent = input.value.length;
+    });
+  });
+
   // 북마크 토글
   document.querySelectorAll(".bookmark-btn").forEach(function (btn) {
     btn.addEventListener("click", function (e) {
@@ -219,69 +228,21 @@
     }
   }
 
-  // 공지 작성 버튼 → 공지 작성 페이지로 이동
-  var createNoticeBtn = document.getElementById("createNoticeBtn");
-  if (createNoticeBtn) {
-    createNoticeBtn.addEventListener("click", function () {
-      window.location.href = "class_notice_create.html";
+  // 공지 작성 화면 열기/닫기 (실제 폼, 같은 페이지 내 전환)
+  var openNoticeCreateBtn = document.getElementById("openNoticeCreateBtn");
+  var noticeListView = document.getElementById("noticeListView");
+  var noticeCreateView = document.getElementById("noticeCreateView");
+  if (openNoticeCreateBtn && noticeListView && noticeCreateView) {
+    openNoticeCreateBtn.addEventListener("click", function () {
+      noticeListView.style.display = "none";
+      noticeCreateView.style.display = "block";
     });
   }
-
-  // 공지 목록: 새로 등록된 공지 반영
-  var noticeList = document.getElementById("noticeList");
-  if (noticeList) {
-    var savedNotices = [];
-    try {
-      savedNotices = JSON.parse(localStorage.getItem("classNotices")) || [];
-    } catch (e) {
-      savedNotices = [];
-    }
-    savedNotices
-      .slice()
-      .reverse()
-      .forEach(function (notice) {
-        var item = document.createElement("div");
-        item.className = "notice-item";
-        item.innerHTML =
-          '<div class="notice-item-top">' +
-          '<span class="notice-title"></span>' +
-          '<button class="notice-more-btn" aria-label="더보기"><img src="../../static/dashboard/icons/icon=more-line.png" alt="" /></button>' +
-          "</div>" +
-          '<div class="notice-date"></div>' +
-          '<p class="notice-body"></p>';
-        item.querySelector(".notice-title").textContent = notice.title;
-        item.querySelector(".notice-date").textContent = notice.date;
-        item.querySelector(".notice-body").textContent = notice.body;
-        noticeList.insertBefore(item, noticeList.firstChild);
-      });
-  }
-
-  // 공지 작성 → 등록하기
-  var noticeSubmitBtn = document.getElementById("noticeSubmitBtn");
-  if (noticeSubmitBtn) {
-    noticeSubmitBtn.addEventListener("click", function () {
-      var titleInput = document.getElementById("noticeTitleInput");
-      var bodyInput = document.getElementById("noticeBodyInput");
-      var title = titleInput ? titleInput.value.trim() : "";
-      var body = bodyInput ? bodyInput.value.trim() : "";
-      if (!title || !body) {
-        console.log("제목과 내용을 입력해 주세요.");
-        return;
-      }
-      var notices = [];
-      try {
-        notices = JSON.parse(localStorage.getItem("classNotices")) || [];
-      } catch (e) {
-        notices = [];
-      }
-      var today = new Date();
-      notices.push({
-        title: title,
-        body: body,
-        date: today.getMonth() + 1 + "월 " + today.getDate() + "일",
-      });
-      localStorage.setItem("classNotices", JSON.stringify(notices));
-      window.location.href = "class_notices.html";
+  var noticeCreateCancelBtn = document.getElementById("noticeCreateCancelBtn");
+  if (noticeCreateCancelBtn && noticeListView && noticeCreateView) {
+    noticeCreateCancelBtn.addEventListener("click", function () {
+      noticeCreateView.style.display = "none";
+      noticeListView.style.display = "block";
     });
   }
 
@@ -297,6 +258,30 @@
   if (publishCancelBtn && publishConfirmOverlay) {
     publishCancelBtn.addEventListener("click", function () {
       publishConfirmOverlay.classList.remove("is-open");
+    });
+  }
+
+  // 게시하기 제출 → 실제 게시 처리 후, 바로 이동하지 않고 게시 완료 화면을 보여준다
+  var publishForm = document.getElementById("publishForm");
+  var publishCompleteOverlay = document.getElementById("publishCompleteOverlay");
+  if (publishForm && publishCompleteOverlay) {
+    publishForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var formData = new FormData(publishForm);
+      fetch(publishForm.action, {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin",
+      }).then(function (res) {
+        if (res.ok || res.redirected) {
+          if (publishConfirmOverlay) publishConfirmOverlay.classList.remove("is-open");
+          publishCompleteOverlay.classList.add("is-open");
+        } else {
+          publishForm.submit();
+        }
+      }).catch(function () {
+        publishForm.submit();
+      });
     });
   }
 
@@ -352,6 +337,280 @@
       });
     });
   });
+
+  // 수업 방향 정하기 → 클래스 정보 작성 폼으로 답변 반영 (실제 폼, 같은 페이지 내 전환)
+  var classIntentSubmitBtn = document.getElementById("classIntentSubmitBtn");
+  if (classIntentSubmitBtn) {
+    classIntentSubmitBtn.addEventListener("click", function () {
+      var sportChip = document.querySelector("#intentSportChips .choice-chip.is-selected");
+      var strengthChip = document.querySelector("#intentStrengthChips .choice-chip.is-selected");
+      var levelRadio = document.querySelector('#intentLevelRadios input[name="intent-level"]:checked');
+      var goalInput = document.getElementById("intentGoalInput");
+
+      if (sportChip) {
+        var sportSelect = document.getElementById("id_sport");
+        if (sportSelect) sportSelect.value = sportChip.dataset.value;
+      }
+      if (levelRadio) {
+        var levelInput = document.querySelector('input[name="level"][value="' + levelRadio.value + '"]');
+        if (levelInput) levelInput.checked = true;
+      }
+      if (goalInput && goalInput.value) {
+        var descInput = document.getElementById("id_description");
+        if (descInput) descInput.value = goalInput.value;
+      }
+      if (strengthChip) {
+        var introInput = document.getElementById("id_one_line_intro");
+        if (introInput) {
+          introInput.value = strengthChip.dataset.value + " 중심의 클래스입니다.";
+          introInput.dispatchEvent(new Event("input"));
+        }
+      }
+
+      document.getElementById("classIntentStep").style.display = "none";
+      document.getElementById("classIntentFooter").style.display = "none";
+      document.getElementById("classFormStep").style.display = "block";
+      var progressFill = document.getElementById("classFormProgressFill");
+      if (progressFill) progressFill.style.width = "100%";
+      window.scrollTo(0, 0);
+    });
+  }
+
+  // 커리큘럼 회차 추가/삭제 입력 (실제 curriculum 필드와 동기화)
+  (function () {
+    var list = document.getElementById("curriculumFormList");
+    var addBtn = document.getElementById("addCurriculumBtn");
+    var hiddenField = document.getElementById("id_curriculum");
+    var classForm = document.getElementById("classForm");
+    if (!list || !hiddenField) return;
+
+    var removeIconSrc = addBtn ? addBtn.dataset.removeIcon || "" : "";
+
+    function renumber() {
+      list.querySelectorAll(".curriculum-form-item").forEach(function (item, idx) {
+        item.querySelector(".index-label").textContent = (idx + 1) + "회차 ·";
+      });
+    }
+
+    function makeRow(title, desc) {
+      var item = document.createElement("div");
+      item.className = "curriculum-form-item";
+      item.innerHTML =
+        '<div class="curriculum-form-row">' +
+        '<span class="index-label"></span>' +
+        '<input class="text-input curriculum-title-input" type="text" placeholder="회차 제목" />' +
+        '<button type="button" class="curriculum-remove-btn" aria-label="삭제">' +
+        '<img src="' + removeIconSrc + '" alt="" />' +
+        "</button>" +
+        "</div>" +
+        '<textarea class="textarea-input curriculum-desc-input" rows="2" placeholder="회차 설명을 적어주세요."></textarea>';
+      item.querySelector(".curriculum-title-input").value = title || "";
+      item.querySelector(".curriculum-desc-input").value = desc || "";
+      item.querySelector(".curriculum-remove-btn").addEventListener("click", function () {
+        item.remove();
+        renumber();
+      });
+      return item;
+    }
+
+    // 첫 회차는 삭제 버튼 없이 시작
+    var firstItem = list.querySelector(".curriculum-form-item");
+    if (firstItem) {
+      var removeBtn = firstItem.querySelector(".curriculum-remove-btn");
+      if (removeBtn) removeBtn.remove();
+    }
+
+    // 기존 저장된 값이 있으면(수정 시 재진입 등) 파싱해서 행으로 복원
+    var existing = hiddenField.value.trim();
+    if (existing) {
+      var weeksRaw = existing.indexOf("###GOAL###") !== -1 ? existing.split("###GOAL###")[0] : existing;
+      var weeks = weeksRaw.split("||").filter(function (w) {
+        return w.trim() !== "";
+      });
+      if (weeks.length) {
+        list.innerHTML = "";
+        weeks.forEach(function (week, idx) {
+          var parts = week.split("::");
+          var row = makeRow(parts[0], parts[1]);
+          if (idx > 0) {
+            // keep remove button on rows after the first
+          } else {
+            var rb = row.querySelector(".curriculum-remove-btn");
+            if (rb) rb.remove();
+          }
+          list.appendChild(row);
+        });
+      }
+    }
+    renumber();
+
+    if (addBtn) {
+      addBtn.addEventListener("click", function () {
+        list.appendChild(makeRow("", ""));
+        renumber();
+      });
+    }
+
+    if (classForm) {
+      classForm.addEventListener("submit", function () {
+        var rows = [];
+        list.querySelectorAll(".curriculum-form-item").forEach(function (item) {
+          var title = item.querySelector(".curriculum-title-input").value.trim();
+          var desc = item.querySelector(".curriculum-desc-input").value.trim();
+          if (title || desc) rows.push(title + "::" + desc);
+        });
+        hiddenField.value = rows.join("||");
+      });
+    }
+  })();
+
+  // 클래스 개설: 기본정보/상세정보 → 운영정보 단계 전환, 모집인원 스테퍼, 준비물/일정 반영
+  (function () {
+    var basicStep = document.getElementById("classBasicStep");
+    var operationStep = document.getElementById("classOperationStep");
+    var nextBtn = document.getElementById("classBasicNextBtn");
+    var classForm = document.getElementById("classForm");
+    var progressFill = document.getElementById("classFormProgressFill");
+
+    if (nextBtn && basicStep && operationStep) {
+      nextBtn.addEventListener("click", function () {
+        var weeksDisplay = document.getElementById("scheduleWeeksDisplay");
+        if (weeksDisplay) {
+          var count = document.querySelectorAll("#curriculumFormList .curriculum-form-item").length;
+          weeksDisplay.value = count || 1;
+        }
+        basicStep.style.display = "none";
+        operationStep.style.display = "block";
+        if (progressFill) progressFill.style.width = "70%";
+        window.scrollTo(0, 0);
+      });
+    }
+
+    // 모집 인원 스테퍼 (표시용 span ↔ 실제 hidden capacity input 동기화)
+    var capacityInput = document.getElementById("id_capacity");
+    var capacityValueEl = document.getElementById("capacityStepperValue");
+    var minusBtn = document.getElementById("capacityMinusBtn");
+    var plusBtn = document.getElementById("capacityPlusBtn");
+    if (capacityInput && capacityValueEl) {
+      // 페이지 로드 시 표시용 span과 실제 hidden input을 한 번 맞춰둔다 (스테퍼를 안 눌러도 값이 비지 않도록)
+      capacityInput.value = parseInt(capacityValueEl.textContent, 10) || 1;
+    }
+    if (capacityInput && capacityValueEl && minusBtn && plusBtn) {
+      minusBtn.addEventListener("click", function () {
+        var v = Math.max(1, (parseInt(capacityValueEl.textContent, 10) || 1) - 1);
+        capacityValueEl.textContent = v;
+        capacityInput.value = v;
+      });
+      plusBtn.addEventListener("click", function () {
+        var v = (parseInt(capacityValueEl.textContent, 10) || 0) + 1;
+        capacityValueEl.textContent = v;
+        capacityInput.value = v;
+      });
+    }
+
+    // 주소: 검색 시트에서 고른 장소 + 상세주소 두 줄을 실제 location 필드로 합치기
+    var locationHidden = document.getElementById("id_location");
+    var locationMainDisplay = document.getElementById("locationMainDisplay");
+    var locationDetail = document.getElementById("locationDetailInput");
+    var locationSearchTrigger = document.getElementById("locationSearchTrigger");
+    var addressSheet = document.getElementById("addressSheet");
+    var addressSheetScrim = document.getElementById("addressSheetScrim");
+    var addressSheetSearchInput = document.getElementById("addressSheetSearchInput");
+
+    if (locationHidden && locationMainDisplay && locationDetail && locationHidden.value) {
+      var locLines = locationHidden.value.split("\n");
+      if (locLines[0]) locationMainDisplay.textContent = locLines[0];
+      locationDetail.value = locLines.slice(1).join(" ") || "";
+    }
+
+    function openAddressSheet() {
+      if (addressSheet) addressSheet.style.display = "flex";
+      if (addressSheetScrim) addressSheetScrim.style.display = "block";
+    }
+    function closeAddressSheet() {
+      if (addressSheet) addressSheet.style.display = "none";
+      if (addressSheetScrim) addressSheetScrim.style.display = "none";
+    }
+    if (locationSearchTrigger) locationSearchTrigger.addEventListener("click", openAddressSheet);
+    if (addressSheetScrim) addressSheetScrim.addEventListener("click", closeAddressSheet);
+
+    document.querySelectorAll(".venue-result-item").forEach(function (item) {
+      item.addEventListener("click", function () {
+        if (locationMainDisplay) locationMainDisplay.textContent = item.dataset.address;
+        closeAddressSheet();
+      });
+    });
+
+    if (addressSheetSearchInput) {
+      addressSheetSearchInput.addEventListener("input", function () {
+        var q = addressSheetSearchInput.value.trim();
+        document.querySelectorAll(".venue-result-item").forEach(function (item) {
+          var match = !q || item.dataset.name.indexOf(q) !== -1 || item.dataset.address.indexOf(q) !== -1;
+          item.style.display = match ? "block" : "none";
+        });
+      });
+    }
+
+    if (classForm) {
+      classForm.addEventListener("submit", function () {
+        // 준비물을 커리큘럼 필드의 ###PREP### 마커로 접어넣기 (별도 모델 필드가 없어 기존 커리큘럼 인코딩 방식 재사용)
+        var prepInput = document.getElementById("prepItemsInput");
+        var hiddenCurriculum = document.getElementById("id_curriculum");
+        if (prepInput && prepInput.value.trim() && hiddenCurriculum) {
+          var items = prepInput.value.split(",").map(function (s) {
+            return s.trim();
+          }).filter(Boolean).join("||");
+          hiddenCurriculum.value += "###GOAL###" + "###PREP###" + items;
+        }
+
+        // 주소 두 줄을 합쳐서 실제 location 필드에 반영
+        // (location은 <input type="text">라 개행 문자를 넣어도 브라우저가 한 줄로 정리해버려서, 쉼표로 이어붙인다)
+        if (locationHidden && locationMainDisplay) {
+          var mainAddr = locationMainDisplay.textContent === "주소를 검색해 주세요." ? "" : locationMainDisplay.textContent;
+          locationHidden.value = locationDetail && locationDetail.value
+            ? mainAddr + ", " + locationDetail.value
+            : mainAddr;
+        }
+
+        // 수업 시작일/시간을 세션에 저장해두고, 미리보기 페이지에서 실제 일정으로 등록
+        var titleInput = document.getElementById("id_title");
+        var startDateInput = document.getElementById("scheduleStartDate");
+        var startTimeInput = document.getElementById("scheduleStartTime");
+        var endTimeInput = document.getElementById("scheduleEndTime");
+        var capacityEl = document.getElementById("id_capacity");
+        var weeksDisplayEl = document.getElementById("scheduleWeeksDisplay");
+
+        if (titleInput && startDateInput && startDateInput.value) {
+          var weeks = parseInt((weeksDisplayEl && weeksDisplayEl.value) || "1", 10) || 1;
+          var startDate = startDateInput.value;
+          var startTime = (startTimeInput && startTimeInput.value) || "20:00";
+          var endTime = (endTimeInput && endTimeInput.value) || "21:00";
+
+          var startParts = startDate.split("-").map(Number);
+          var endDateObj = new Date(startParts[0], startParts[1] - 1, startParts[2]);
+          endDateObj.setDate(endDateObj.getDate() + (weeks - 1) * 7);
+          var pad = function (n) {
+            return String(n).padStart(2, "0");
+          };
+          var endDate = endDateObj.getFullYear() + "-" + pad(endDateObj.getMonth() + 1) + "-" + pad(endDateObj.getDate());
+
+          try {
+            sessionStorage.setItem(
+              "pendingSchedule",
+              JSON.stringify({
+                classTitle: titleInput.value,
+                startTime: startDate + "T" + startTime,
+                endTime: endDate + "T" + endTime,
+                maxParticipants: (capacityEl && capacityEl.value) || 1,
+              })
+            );
+          } catch (e) {
+            /* sessionStorage 사용 불가 시 조용히 무시 */
+          }
+        }
+      });
+    }
+  })();
 
   // 수업 방향 정하기 → 기본 정보 작성으로 답변 전달
   var intentSubmitBtn = document.getElementById("intentSubmitBtn");

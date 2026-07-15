@@ -36,8 +36,60 @@ def weeks_count(schedule):
 
 
 @register.filter
+def nth(value, index):
+    try:
+        return value[int(index) - 1]
+    except (IndexError, TypeError, ValueError):
+        return ''
+
+
+@register.filter
+def make_range(value):
+    try:
+        return range(1, int(value) + 1)
+    except (TypeError, ValueError):
+        return range(0)
+
+
+@register.filter
+def class_by_id(pk):
+    if not pk:
+        return None
+    from classes.models import Class
+    return Class.objects.filter(pk=pk).first()
+
+
+@register.filter
 def saved_class_id(class_obj, user):
     if not class_obj or not user or not getattr(user, 'is_authenticated', False):
         return None
     saved = class_obj.saved_by.filter(user=user).first()
     return saved.pk if saved else None
+
+
+@register.filter
+def attendance_for_session(reservation, session_number):
+    return reservation.attendances.filter(session_number=session_number).first()
+
+
+@register.filter
+def session_dates(schedule, session_number):
+    """schedule.start_time을 기준으로 session_number번째 주차의 날짜를 계산한다."""
+    if not schedule or not schedule.start_time:
+        return None
+    from datetime import timedelta
+    return schedule.start_time + timedelta(days=7 * (int(session_number) - 1))
+
+
+@register.simple_tag
+def session_attendance_counts(class_obj, session_number):
+    attended = absent = unchecked = 0
+    for reservation in class_obj.reservations.all():
+        att = reservation.attendances.filter(session_number=session_number).first()
+        if att is None:
+            unchecked += 1
+        elif att.status == 'ATTENDED':
+            attended += 1
+        else:
+            absent += 1
+    return {'attended': attended, 'absent': absent, 'unchecked': unchecked}

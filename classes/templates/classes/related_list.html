@@ -1,10 +1,18 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load text_filters %}
 {% block title %}부가 정보 관리{% endblock %}
 {% block header %}
 {% url 'class-list' as back_url %}
 {% if 'notice' in request.resolver_match.url_name %}
-  {% include 'components/simple_header.html' with title="공지 관리" back_url=back_url %}
+  {% with cid=object.class_obj_id|default:request.GET.class_id %}
+    {% if cid %}
+      {% url 'class-detail' cid as notice_back_url %}
+      {% include 'components/simple_header.html' with title="공지 관리" back_url=notice_back_url|add:"?manage=1" %}
+    {% else %}
+      {% include 'components/simple_header.html' with title="공지 관리" back_url=back_url %}
+    {% endif %}
+  {% endwith %}
 {% elif 'schedule' in request.resolver_match.url_name %}
   {% include 'components/simple_header.html' with title="일정 관리" back_url=back_url %}
 {% else %}
@@ -12,41 +20,142 @@
 {% endif %}
 {% endblock %}
 {% block content %}
-<div class="plain-list">
-  {% for item in objects %}
-    <a class="plain-list-item" href="?class_id={{ item.class_obj_id }}">
-      <div class="plain-list-title">{{ item }}</div>
-      <div class="plain-list-meta">{{ item.class_obj }}</div>
-    </a>
-  {% empty %}
-    <p class="empty-state">등록된 항목이 없어요.</p>
-  {% endfor %}
-</div>
-
-{% if user.is_authenticated %}
-  <div class="form-content">
-    <h2 class="form-section-title">{% if object %}수정{% else %}새로 등록{% endif %}</h2>
-    <form method="post">
-      {% csrf_token %}
-      {% if not object %}
-        <div class="form-field">
-          <label class="form-field-label" for="class_id">클래스 ID</label>
-          <input type="text" name="class_id" id="class_id" required />
-        </div>
-      {% endif %}
-      {% include 'components/form_fields.html' with form=form %}
-      {% if form.non_field_errors %}
-        <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
-      {% endif %}
-      <button type="submit" class="btn-primary" style="width:100%;">저장</button>
-    </form>
-    {% if object %}
+{% if 'notice' in request.resolver_match.url_name %}
+  {% if object %}
+    <!-- 공지 수정 -->
+    <div class="form-content">
+      <div class="form-field-label" style="margin-bottom:8px;">공지 제목</div>
+      <form method="post">
+        {% csrf_token %}
+        {% include 'components/form_fields.html' with form=form %}
+        {% if form.non_field_errors %}
+          <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+        {% endif %}
+        <button type="submit" class="btn-primary" style="width:100%;">저장</button>
+      </form>
       <form method="post" style="margin-top:10px;" onsubmit="return confirm('삭제할까요?');">
         {% csrf_token %}
         <button type="submit" name="_method" value="DELETE" class="btn-secondary" style="width:100%; color:var(--accent); border-color:var(--accent);">삭제</button>
       </form>
-    {% endif %}
+    </div>
+  {% else %}
+    {% with cls=request.GET.class_id|class_by_id %}
+    <div class="notices-content" id="noticeListView">
+      <div class="notices-header-row">
+        <div class="notices-header-info">
+          <div class="notices-class-title">{{ cls.title }}</div>
+          <div class="notices-class-sub">참여자 {{ cls.reservations.count }}명</div>
+        </div>
+        <button type="button" class="notice-create-btn" id="openNoticeCreateBtn">
+          <img src="{% static 'dashboard/icons/icon=add.png' %}" alt="" />
+          공지 작성
+        </button>
+      </div>
+
+      <div class="notice-list">
+        {% for item in objects %}
+          <div class="notice-item">
+            <div class="notice-item-top">
+              <span class="notice-title">{{ item.title }}</span>
+              <a class="notice-more-btn" href="{% url 'notice-detail' item.pk %}" aria-label="수정">
+                <img src="{% static 'dashboard/icons/icon=more-line.png' %}" alt="" />
+              </a>
+            </div>
+            <div class="notice-date">{{ item.created_at|date:"n월 j일" }}</div>
+            <p class="notice-body">{{ item.content|linebreaksbr }}</p>
+          </div>
+        {% empty %}
+          <p class="empty-state">등록된 공지가 없어요.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 공지 작성 (같은 페이지 내 전환) -->
+    <div class="form-content" id="noticeCreateView" style="display:none;">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="class_id" value="{{ request.GET.class_id }}" />
+        <div class="form-field">
+          <div class="form-field-label">공지 제목</div>
+          {{ form.title }}
+        </div>
+        <div class="form-field">
+          <div class="form-field-label">공지 내용</div>
+          {{ form.content }}
+        </div>
+        {% if form.non_field_errors %}
+          <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+        {% endif %}
+        <button type="button" class="btn-secondary" id="noticeCreateCancelBtn" style="width:100%; margin-bottom:8px;">취소</button>
+        <button type="submit" class="btn-primary" style="width:100%;">등록하기</button>
+      </form>
+    </div>
+    {% endwith %}
+  {% endif %}
+{% else %}
+  <div class="plain-list">
+    {% for item in objects %}
+      <a class="plain-list-item" href="?class_id={{ item.class_obj_id }}">
+        <div class="plain-list-title">{{ item }}</div>
+        <div class="plain-list-meta">{{ item.class_obj }}</div>
+      </a>
+    {% empty %}
+      <p class="empty-state">등록된 항목이 없어요.</p>
+    {% endfor %}
   </div>
+
+  {% if user.is_authenticated %}
+    <div class="form-content">
+      <h2 class="form-section-title">{% if object %}수정{% else %}새로 등록{% endif %}</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% if not object %}
+          <div class="form-field">
+            <label class="form-field-label" for="class_id">클래스 ID</label>
+            <input type="text" name="class_id" id="class_id" required />
+          </div>
+        {% endif %}
+        {% include 'components/form_fields.html' with form=form %}
+        {% if form.non_field_errors %}
+          <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+        {% endif %}
+        <button type="submit" class="btn-primary" style="width:100%;">저장</button>
+      </form>
+      {% if object %}
+        <form method="post" style="margin-top:10px;" onsubmit="return confirm('삭제할까요?');">
+          {% csrf_token %}
+          <button type="submit" name="_method" value="DELETE" class="btn-secondary" style="width:100%; color:var(--accent); border-color:var(--accent);">삭제</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
 {% endif %}
 {% endblock %}
 {% block bottom_nav %}{% endblock %}
+
+{% block extra_scripts %}
+{% if 'notice' in request.resolver_match.url_name %}
+<script>
+  (function () {
+    // 공지 등록/삭제 후 서버가 class_id 없이 목록으로 돌려보내는 경우가 있어,
+    // 마지막으로 보던 클래스의 class_id를 기억해뒀다가 자동으로 되돌려준다.
+    var currentClassId = "{{ request.GET.class_id|default:'' }}" || "{{ object.class_obj_id|default:'' }}";
+    if (currentClassId) {
+      try {
+        sessionStorage.setItem("lastNoticeClassId", currentClassId);
+      } catch (e) {}
+    } else if (!window.location.search) {
+      var lastId = null;
+      try {
+        lastId = sessionStorage.getItem("lastNoticeClassId");
+      } catch (e) {
+        lastId = null;
+      }
+      if (lastId) {
+        window.location.replace("?class_id=" + encodeURIComponent(lastId));
+      }
+    }
+  })();
+</script>
+{% endif %}
+{% endblock %}

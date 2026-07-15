@@ -4,18 +4,255 @@
 {% block header %}
 {% url 'class-list' as back_url %}
 {% include 'components/simple_header.html' with title="클래스 개설" back_url=back_url %}
+<div class="form-progress"><div class="form-progress-fill" id="classFormProgressFill" style="width: {% if form.errors %}100{% else %}15{% endif %}%"></div></div>
 {% endblock %}
 {% block content %}
-<div class="form-content">
-  <h2 class="form-section-title">클래스 정보</h2>
-  <form method="post">
+
+<!-- 1단계: 수업 방향 정하기 -->
+<div class="form-content" id="classIntentStep" style="{% if form.errors %}display:none;{% endif %}">
+  <h2 class="form-section-title intent-title">어떤 수업을 열고 싶나요?</h2>
+  <p class="intent-desc">가르치고 싶은 내용과 참여자 수준을 정하면,<br />클래스 정보를 순서대로 작성할 수 있어요.</p>
+
+  <div class="question-block">
+    <div class="question-label">어떤 종목의 수업인가요?</div>
+    <div class="choice-chip-row" id="intentSportChips">
+      {% for sport in form.sport.field.queryset %}
+        <button class="choice-chip{% if forloop.first %} is-selected{% endif %}" data-value="{{ sport.pk }}" type="button">{{ sport.name }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="question-block">
+    <div class="question-label">수업이 끝난 뒤 참여자가 무엇을 할 수 있게 되면 좋을까요?</div>
+    <textarea class="textarea-input" id="intentGoalInput" rows="2" placeholder="예) 자유형 호흡과 팔 동작을 연결해 50m를 안정적으로 완주한다."></textarea>
+  </div>
+
+  <div class="question-block">
+    <div class="question-label">개설할 클래스의 난이도는 어떨까요?</div>
+    <div class="radio-group" id="intentLevelRadios">
+      <label class="radio-option"><input type="radio" name="intent-level" value="입문" /><span>입문</span></label>
+      <label class="radio-option"><input type="radio" name="intent-level" value="중급" checked /><span>중급</span></label>
+      <label class="radio-option"><input type="radio" name="intent-level" value="고급" /><span>고급</span></label>
+    </div>
+  </div>
+
+  <div class="question-block">
+    <div class="question-label">가장 자신 있게 가르칠 수 있는 내용은 무엇인가요?</div>
+    <div class="choice-chip-row" id="intentStrengthChips">
+      <button class="choice-chip" data-value="처음 배우는 기초 동작" type="button">처음 배우는 기초 동작</button>
+      <button class="choice-chip is-selected" data-value="자세 및 동작 교정" type="button">자세 및 동작 교정</button>
+      <button class="choice-chip" data-value="경기 규칙과 흐름 이해" type="button">경기 규칙과 흐름 이해</button>
+      <button class="choice-chip" data-value="실전 기술 연습" type="button">실전 기술 연습</button>
+      <button class="choice-chip" data-value="체력 및 컨디셔닝" type="button">체력 및 컨디셔닝</button>
+      <button class="choice-chip" data-value="운동 복귀 적응" type="button">운동 복귀 적응</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2단계: 클래스 정보 작성 (실제 제출 폼) -->
+<div class="form-content" id="classFormStep" style="{% if not form.errors %}display:none;{% endif %}">
+  <form method="post" id="classForm" novalidate>
     {% csrf_token %}
-    {% include 'components/form_fields.html' with form=form exclude='status' %}
-    {% if form.non_field_errors %}
-      <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
-    {% endif %}
-    <p class="form-hint">클래스는 먼저 임시 저장되며, 미리보기 화면에서 최종 게시할 수 있어요.</p>
-    <button type="submit" class="btn-primary" style="width:100%;">임시 저장하고 미리보기</button>
+    <input type="hidden" name="{{ form.status.html_name }}" value="{{ form.status.value|default:'DRAFT' }}" />
+
+    <!-- 2-1: 기본 정보 + 상세 정보 -->
+    <div id="classBasicStep" style="{% if form.price.errors or form.location.errors or form.capacity.errors %}display:none;{% endif %}">
+      <h2 class="form-section-title">기본 정보</h2>
+
+      <div class="form-field">
+        <label class="form-field-label" for="{{ form.sport.id_for_label }}">종목</label>
+        {{ form.sport }}
+        {% if form.sport.errors %}<p class="field-error">{{ form.sport.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      <div class="form-field">
+        <div class="form-field-label">
+          클래스명
+          <span class="form-field-counter"><span class="char-count" data-count-for="{{ form.title.id_for_label }}">{{ form.title.value|default_if_none:''|length }}</span>/{{ form.title.field.max_length }}</span>
+        </div>
+        {{ form.title }}
+        {% if form.title.errors %}<p class="field-error">{{ form.title.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      <div class="form-field">
+        <div class="form-field-label">
+          한 줄 소개
+          <span class="form-field-counter"><span class="char-count" data-count-for="{{ form.one_line_intro.id_for_label }}">{{ form.one_line_intro.value|default_if_none:''|length }}</span>/{{ form.one_line_intro.field.max_length }}</span>
+        </div>
+        {{ form.one_line_intro }}
+        {% if form.one_line_intro.errors %}<p class="field-error">{{ form.one_line_intro.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      <div class="form-field">
+        <div class="form-field-label">난이도</div>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="{{ form.level.html_name }}" value="입문" {% if form.level.value == '입문' %}checked{% endif %} />
+            <span>입문</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="{{ form.level.html_name }}" value="중급" {% if form.level.value == '중급' %}checked{% endif %} />
+            <span>중급</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="{{ form.level.html_name }}" value="고급" {% if form.level.value == '고급' %}checked{% endif %} />
+            <span>고급</span>
+          </label>
+        </div>
+        {% if form.level.errors %}<p class="field-error">{{ form.level.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      <div class="form-field">
+        <label class="form-field-label" for="{{ form.target.id_for_label }}">참여 대상</label>
+        {{ form.target }}
+        {% if form.target.errors %}<p class="field-error">{{ form.target.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      <h2 class="form-section-title">상세 정보</h2>
+
+      <div class="form-field">
+        <label class="form-field-label" for="{{ form.description.id_for_label }}">클래스 소개</label>
+        {{ form.description }}
+        {% if form.description.errors %}<p class="field-error">{{ form.description.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      <div class="form-field">
+        <label class="form-field-label">커리큘럼</label>
+
+        <div class="curriculum-list curriculum-form-list" id="curriculumFormList">
+          <div class="curriculum-form-item">
+            <div class="curriculum-form-row">
+              <span class="index-label">1회차 ·</span>
+              <input class="text-input curriculum-title-input" type="text" placeholder="회차 제목" />
+            </div>
+            <textarea class="textarea-input curriculum-desc-input" rows="2" placeholder="회차 설명을 적어주세요."></textarea>
+          </div>
+        </div>
+
+        <button type="button" class="add-curriculum-btn" id="addCurriculumBtn" data-remove-icon="{% static 'dashboard/icons/icon=minus-circle-line.png' %}">
+          <img src="{% static 'dashboard/icons/icon=add-circle.png' %}" alt="" />
+        </button>
+
+        <div style="display:none;">{{ form.curriculum }}</div>
+        {% if form.curriculum.errors %}<p class="field-error">{{ form.curriculum.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+      <button type="button" class="btn-primary" id="classBasicNextBtn" style="width:100%;">다음</button>
+    </div>
+
+    <!-- 2-2: 운영 정보 -->
+    <div id="classOperationStep" style="{% if not form.price.errors and not form.location.errors and not form.capacity.errors %}display:none;{% endif %}">
+      <h2 class="form-section-title">운영 정보</h2>
+
+      <div class="form-field">
+        <label class="form-field-label">진행 일정</label>
+        <div class="session-count-row">
+          <span>총</span>
+          <input class="text-input session-count-input" id="scheduleWeeksDisplay" type="text" value="1" readonly />
+          <span>회</span>
+        </div>
+        <p class="form-hint" style="margin:6px 0 0;">이전 단계에서 설정한 회차가 자동 반영되었어요.</p>
+      </div>
+
+      <div class="form-field">
+        <div class="form-field-label">수업 시작일</div>
+        <input class="text-input" type="date" id="scheduleStartDate" />
+      </div>
+
+      <div class="form-field">
+        <div class="form-field-label">수업 시간</div>
+        <div class="time-range-row">
+          <input class="text-input" type="time" id="scheduleStartTime" value="20:00" />
+          <span class="time-range-sep">–</span>
+          <input class="text-input" type="time" id="scheduleEndTime" value="21:00" />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-field-label" for="{{ form.capacity.id_for_label }}">모집 인원</label>
+        <div class="stepper">
+          <button class="stepper-btn" type="button" id="capacityMinusBtn" aria-label="인원 줄이기">–</button>
+          <span class="stepper-value" id="capacityStepperValue">{{ form.capacity.value|default:"1" }}</span>
+          <span class="stepper-unit">명</span>
+          <button class="stepper-btn" type="button" id="capacityPlusBtn" aria-label="인원 늘리기">+</button>
+        </div>
+        <div style="display:none;">{{ form.capacity }}</div>
+        {% if form.capacity.errors %}<p class="field-error">{{ form.capacity.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      <h2 class="form-section-title">진행 장소</h2>
+
+      <div class="form-field">
+        <div class="form-field-label">주소</div>
+        <button type="button" class="location-search-box" id="locationSearchTrigger">
+          <img class="icon" src="{% static 'dashboard/icons/icon=search.png' %}" alt="" />
+          <span id="locationMainDisplay" style="flex:1; text-align:left;">주소를 검색해 주세요.</span>
+        </button>
+        <input class="text-input address-detail-input" type="text" id="locationDetailInput" placeholder="상세 주소 (선택)" />
+        <div style="display:none;">{{ form.location }}</div>
+        {% if form.location.errors %}<p class="field-error">{{ form.location.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      <div class="form-field">
+        <label class="form-field-label" for="{{ form.price.id_for_label }}">참가비</label>
+        {{ form.price }}
+        {% if form.price.errors %}<p class="field-error">{{ form.price.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      <div class="form-field">
+        <label class="form-field-label">준비물</label>
+        <input class="text-input" type="text" id="prepItemsInput" placeholder="예) 수영복, 수경, 수모, 개인 수건" />
+      </div>
+
+      <div class="form-footer" style="padding:0; margin-top:8px;">
+        <button type="submit" class="btn-secondary" style="flex:1;">임시저장</button>
+        <button type="submit" class="btn-primary" style="flex:1;">미리보기</button>
+      </div>
+    </div>
   </form>
+</div>
+{% endblock %}
+
+{% block footer %}
+<div class="form-footer" id="classIntentFooter" style="{% if form.errors %}display:none;{% endif %}">
+  <button type="button" class="btn-primary" id="classIntentSubmitBtn">이 방향으로 클래스 정보 작성하기</button>
+</div>
+
+<!-- 주소 검색 바텀시트 -->
+<button type="button" class="form-overlay-scrim" id="addressSheetScrim" aria-label="닫기" style="display:none;"></button>
+<div class="address-sheet" id="addressSheet" style="display:none;">
+  <span class="sheet-handle"></span>
+
+  <div class="address-search-bar">
+    <img src="{% static 'dashboard/icons/icon=search.png' %}" alt="" />
+    <input type="text" id="addressSheetSearchInput" placeholder="장소를 검색해 보세요." />
+  </div>
+  <p class="address-warning">*제휴 장소가 아닌 곳은 예약 가능 여부와 대관료를 직접 확인해야 해요.</p>
+
+  <div class="address-result-list" id="addressResultList">
+    <button type="button" class="venue-result-item" data-name="여의도 한강공원 수영장" data-address="서울 영등포구 여의도동 82-3">
+      <div class="result-title-row">
+        <span class="result-title">여의도 한강공원 수영장</span>
+        <span class="badge-partner">제휴</span>
+      </div>
+      <div class="result-addr">서울 영등포구 여의도동 82-3</div>
+    </button>
+    <button type="button" class="venue-result-item" data-name="서대문문화체육회관 수영장" data-address="서울 서대문구 백련사길 39">
+      <div class="result-title-row">
+        <span class="result-title">서대문문화체육회관 수영장</span>
+      </div>
+      <div class="result-addr">서울 서대문구 백련사길 39</div>
+    </button>
+    <button type="button" class="venue-result-item" data-name="마포아트센터 수영장" data-address="서울 마포구 대흥로 20길 8">
+      <div class="result-title-row">
+        <span class="result-title">마포아트센터 수영장</span>
+        <span class="badge-partner">제휴</span>
+      </div>
+      <div class="result-addr">서울 마포구 대흥로 20길 8</div>
+    </button>
+  </div>
 </div>
 {% endblock %}
