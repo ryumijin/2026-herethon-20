@@ -119,10 +119,90 @@
     });
   });
 
-  // 임시저장 / 다음 (스텁)
-  document.querySelectorAll(".btn-secondary, .btn-primary").forEach(function (btn) {
+  // 임시저장 (스텁)
+  document.querySelectorAll(".btn-secondary").forEach(function (btn) {
     btn.addEventListener("click", function () {
       console.log(btn.textContent.trim() + " 클릭");
+    });
+  });
+
+  // 기본 정보 작성 → 운영 정보 작성으로 회차 수 전달
+  var basicInfoNextBtn = document.getElementById("basicInfoNextBtn");
+  if (basicInfoNextBtn) {
+    basicInfoNextBtn.addEventListener("click", function () {
+      var sessionCount = document.querySelectorAll(".curriculum-form-item").length;
+      localStorage.setItem("classSessionCount", String(sessionCount));
+    });
+  }
+
+  // 운영 정보 작성: 이전 단계에서 설정한 회차 수 반영
+  var sessionCountInput = document.getElementById("sessionCountInput");
+  if (sessionCountInput) {
+    var savedCount = localStorage.getItem("classSessionCount");
+    if (savedCount) sessionCountInput.value = savedCount;
+  }
+
+  // 모집 인원 스테퍼
+  document.querySelectorAll(".stepper").forEach(function (stepper) {
+    var valueEl = stepper.querySelector(".stepper-value");
+    stepper.querySelectorAll(".stepper-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var current = parseInt(valueEl.textContent, 10) || 0;
+        var next = current + (btn.dataset.step === "minus" ? -1 : 1);
+        if (next < 1) next = 1;
+        valueEl.textContent = next;
+      });
+    });
+  });
+
+  // 주소 검색 필드 클릭 → 주소 검색 시트로 이동
+  document.querySelectorAll(".address-search-field").forEach(function (field) {
+    field.addEventListener("click", function () {
+      window.location.href = "class_create_address.html";
+    });
+  });
+
+  // 주소 검색 시트: 바깥 영역 클릭 시 닫기
+  document.querySelectorAll(".scrim").forEach(function (scrim) {
+    scrim.addEventListener("click", function () {
+      window.history.back();
+    });
+  });
+
+  // 주소 검색 결과 선택 → 운영 정보 작성으로 복귀
+  document.querySelectorAll(".address-result-item").forEach(function (item) {
+    item.addEventListener("click", function () {
+      localStorage.setItem(
+        "selectedAddress",
+        JSON.stringify({ name: item.dataset.name, address: item.dataset.address })
+      );
+      window.location.href = "class_create_schedule.html";
+    });
+  });
+
+  // 운영 정보 작성: 선택된 주소 반영
+  var addressField = document.querySelector(".address-search-field span");
+  if (addressField) {
+    var savedAddress = null;
+    try {
+      savedAddress = JSON.parse(localStorage.getItem("selectedAddress"));
+    } catch (e) {
+      savedAddress = null;
+    }
+    if (savedAddress && savedAddress.address) {
+      addressField.textContent = savedAddress.address;
+    }
+  }
+
+  // 다음 / 미리보기 등 폼 제출
+  document.querySelectorAll(".btn-primary").forEach(function (btn) {
+    if (btn.id === "intentSubmitBtn") return;
+    btn.addEventListener("click", function () {
+      if (btn.dataset.href) {
+        window.location.href = btn.dataset.href;
+      } else {
+        console.log(btn.textContent.trim() + " 클릭");
+      }
     });
   });
 

@@ -23,6 +23,7 @@ body {
 }
 
 .phone {
+  position: relative;
   width: 393px;
   max-width: 100%;
   min-height: 852px;
@@ -724,6 +725,111 @@ body {
 }
 .textarea-input { line-height: 1.55; resize: none; }
 .upload-box .upload-hint { max-width: 240px; }
+.form-hint { margin: 8px 0 0; font-size: 12px; color: var(--text-tertiary); }
+
+.session-count-row { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
+.session-count-input { width: 64px; flex: none; text-align: center; color: var(--text-secondary); background: #f7f7f7; }
+
+.time-range-row { display: flex; align-items: center; gap: 10px; }
+.time-range-row .text-input { flex: 1; }
+.time-range-sep { flex: none; color: var(--text-secondary); }
+
+.stepper { display: flex; align-items: center; gap: 14px; }
+.stepper-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.stepper-value { min-width: 18px; text-align: center; font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.stepper-unit { font-size: 14px; color: var(--text-secondary); }
+
+.address-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14.5px;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.address-search-field img { width: 16px; height: 16px; flex: none; }
+.address-detail-input { margin-top: 0; }
+
+/* ===== 주소 검색 (바텀시트) ===== */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border: none;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.address-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  height: 78%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15);
+}
+.sheet-handle { flex: none; width: 36px; height: 4px; margin: 10px auto 14px; border-radius: 2px; background: #d8d8d8; }
+
+.address-search-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 20px 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fafafa;
+}
+.address-search-bar img { width: 16px; height: 16px; flex: none; }
+.address-search-bar input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: none;
+  font-size: 14.5px;
+  font-family: inherit;
+  color: var(--text-primary);
+}
+
+.address-warning { flex: none; margin: 0 20px 14px; font-size: 11.5px; color: var(--text-tertiary); }
+
+.address-result-list { flex: 1; overflow-y: auto; padding: 0 20px 20px; display: flex; flex-direction: column; }
+.address-result-item {
+  padding: 14px 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.address-result-item .result-title-row { display: flex; align-items: center; gap: 6px; }
+.address-result-item .result-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); }
+.badge-partner { padding: 2px 7px; border-radius: 8px; background: #fff1ec; color: var(--accent); font-size: 10.5px; font-weight: 700; }
+.address-result-item .result-addr { margin-top: 4px; font-size: 12.5px; color: var(--text-secondary); }
 
 .radio-group { display: flex; flex-direction: column; gap: 16px; }
 .radio-option { display: flex; align-items: center; gap: 10px; cursor: pointer; }
