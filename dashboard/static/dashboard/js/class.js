@@ -194,9 +194,75 @@
     }
   }
 
+  // 공지 작성 버튼 → 공지 작성 페이지로 이동
+  var createNoticeBtn = document.getElementById("createNoticeBtn");
+  if (createNoticeBtn) {
+    createNoticeBtn.addEventListener("click", function () {
+      window.location.href = "class_notice_create.html";
+    });
+  }
+
+  // 공지 목록: 새로 등록된 공지 반영
+  var noticeList = document.getElementById("noticeList");
+  if (noticeList) {
+    var savedNotices = [];
+    try {
+      savedNotices = JSON.parse(localStorage.getItem("classNotices")) || [];
+    } catch (e) {
+      savedNotices = [];
+    }
+    savedNotices
+      .slice()
+      .reverse()
+      .forEach(function (notice) {
+        var item = document.createElement("div");
+        item.className = "notice-item";
+        item.innerHTML =
+          '<div class="notice-item-top">' +
+          '<span class="notice-title"></span>' +
+          '<button class="notice-more-btn" aria-label="더보기"><img src="../../static/dashboard/icons/icon=more-line.png" alt="" /></button>' +
+          "</div>" +
+          '<div class="notice-date"></div>' +
+          '<p class="notice-body"></p>';
+        item.querySelector(".notice-title").textContent = notice.title;
+        item.querySelector(".notice-date").textContent = notice.date;
+        item.querySelector(".notice-body").textContent = notice.body;
+        noticeList.insertBefore(item, noticeList.firstChild);
+      });
+  }
+
+  // 공지 작성 → 등록하기
+  var noticeSubmitBtn = document.getElementById("noticeSubmitBtn");
+  if (noticeSubmitBtn) {
+    noticeSubmitBtn.addEventListener("click", function () {
+      var titleInput = document.getElementById("noticeTitleInput");
+      var bodyInput = document.getElementById("noticeBodyInput");
+      var title = titleInput ? titleInput.value.trim() : "";
+      var body = bodyInput ? bodyInput.value.trim() : "";
+      if (!title || !body) {
+        console.log("제목과 내용을 입력해 주세요.");
+        return;
+      }
+      var notices = [];
+      try {
+        notices = JSON.parse(localStorage.getItem("classNotices")) || [];
+      } catch (e) {
+        notices = [];
+      }
+      var today = new Date();
+      notices.push({
+        title: title,
+        body: body,
+        date: today.getMonth() + 1 + "월 " + today.getDate() + "일",
+      });
+      localStorage.setItem("classNotices", JSON.stringify(notices));
+      window.location.href = "class_notices.html";
+    });
+  }
+
   // 다음 / 미리보기 등 폼 제출
   document.querySelectorAll(".btn-primary").forEach(function (btn) {
-    if (btn.id === "intentSubmitBtn") return;
+    if (btn.id === "intentSubmitBtn" || btn.id === "noticeSubmitBtn") return;
     btn.addEventListener("click", function () {
       if (btn.dataset.href) {
         window.location.href = btn.dataset.href;
