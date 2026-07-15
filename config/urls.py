@@ -16,8 +16,12 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 urlpatterns = [
+    # 0. 루트 주소 → 클래스 목록으로 리다이렉트
+    path('', RedirectView.as_view(pattern_name='class-list'), name='home'),
+
     # 1. 관리자 대시보드 주소
     path('admin/', admin.site.urls),
 

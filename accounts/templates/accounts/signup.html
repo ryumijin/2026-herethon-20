@@ -1,14 +1,20 @@
 {% extends 'base.html' %}
+{% block title %}회원가입{% endblock %}
+{% block bottom_nav %}{% endblock %}
 {% block content %}
-
-<h1>회원가입</h1>
-
-<form method="post">
+<div class="form-content">
+  <h2 class="form-section-title">회원가입</h2>
+  <form method="post">
     {% csrf_token %}
-    
-    {{ form.as_p }}
-    
-    <button type="submit">가입</button>
-</form>
-
+    {% include 'components/form_fields.html' with form=form %}
+    {% if form.non_field_errors %}
+      <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+    {% endif %}
+    <button type="submit" class="btn-primary" style="width:100%;">가입하기</button>
+  </form>
+  <p style="margin-top:16px; text-align:center; font-size:13px; color:var(--text-secondary);">
+    이미 계정이 있으신가요?
+    <a href="{% url 'login' %}" style="color:var(--accent); font-weight:700; text-decoration:none;">로그인</a>
+  </p>
+</div>
 {% endblock %}

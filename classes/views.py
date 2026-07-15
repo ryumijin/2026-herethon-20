@@ -291,5 +291,6 @@ def saved_classes(request, pk=None):
             messages.success(request, '북마크에 등록되었습니다! ⭐')
         except IntegrityError:
             messages.info(request, '이미 저장한 클래스입니다.')
-            
+
+    return redirect(request.META.get('HTTP_REFERER') or 'class-list')
     #

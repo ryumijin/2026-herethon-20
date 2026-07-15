@@ -1,34 +1,52 @@
 {% extends 'base.html' %}
+{% load static %}
+{% block title %}부가 정보 관리{% endblock %}
+{% block header %}
+{% url 'class-list' as back_url %}
+{% if 'notice' in request.resolver_match.url_name %}
+  {% include 'components/simple_header.html' with title="공지 관리" back_url=back_url %}
+{% elif 'schedule' in request.resolver_match.url_name %}
+  {% include 'components/simple_header.html' with title="일정 관리" back_url=back_url %}
+{% else %}
+  {% include 'components/simple_header.html' with title="이미지 관리" back_url=back_url %}
+{% endif %}
+{% endblock %}
 {% block content %}
-
-<h1>클래스 부가 정보</h1>
-
-<ul>
-    {% for item in objects %}
-        <li>{{ item }} ({{ item.class_obj }})</li>
-    {% empty %}
-        <li>없습니다.</li>
-    {% endfor %}
-</ul>
+<div class="plain-list">
+  {% for item in objects %}
+    <a class="plain-list-item" href="?class_id={{ item.class_obj_id }}">
+      <div class="plain-list-title">{{ item }}</div>
+      <div class="plain-list-meta">{{ item.class_obj }}</div>
+    </a>
+  {% empty %}
+    <p class="empty-state">등록된 항목이 없어요.</p>
+  {% endfor %}
+</div>
 
 {% if user.is_authenticated %}
+  <div class="form-content">
+    <h2 class="form-section-title">{% if object %}수정{% else %}새로 등록{% endif %}</h2>
     <form method="post">
-        {% csrf_token %}
-        
-        {% if not object %}
-            <p>
-                <label>클래스 ID <input name="class_id" required></label>
-            </p>
-        {% endif %}
-        
-        {{ form.as_p }}
-        
-        <button type="submit">저장</button>
-        
-        {% if object %}
-            <button type="submit" name="_method" value="DELETE">삭제</button>
-        {% endif %}
+      {% csrf_token %}
+      {% if not object %}
+        <div class="form-field">
+          <label class="form-field-label" for="class_id">클래스 ID</label>
+          <input type="text" name="class_id" id="class_id" required />
+        </div>
+      {% endif %}
+      {% include 'components/form_fields.html' with form=form %}
+      {% if form.non_field_errors %}
+        <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+      <button type="submit" class="btn-primary" style="width:100%;">저장</button>
     </form>
+    {% if object %}
+      <form method="post" style="margin-top:10px;" onsubmit="return confirm('삭제할까요?');">
+        {% csrf_token %}
+        <button type="submit" name="_method" value="DELETE" class="btn-secondary" style="width:100%; color:var(--accent); border-color:var(--accent);">삭제</button>
+      </form>
+    {% endif %}
+  </div>
 {% endif %}
-
 {% endblock %}
+{% block bottom_nav %}{% endblock %}

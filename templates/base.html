@@ -1,3 +1,50 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>{% block title %}HereThon{% endblock %}</title></head><body>
-<nav><a href="{% url 'class-list' %}">클래스</a> <a href="{% url 'sport-list' %}">종목</a>{% if user.is_authenticated %} <a href="{% url 'me' %}">내 정보</a> <a href="{% url 'reservation-list' %}">예약</a> <a href="{% url 'saved-class-list' %}">저장</a>{% else %} <a href="{% url 'login' %}">로그인</a> <a href="{% url 'signup' %}">회원가입</a>{% endif %}</nav>
-{% for message in messages %}<p>{{ message }}</p>{% endfor %}<main>{% block content %}{% endblock %}</main></body></html>
+{% load static %}<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{% block title %}HereThon{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'dashboard/css/class.css' %}" />
+</head>
+<body>
+  <div class="phone">
+    <div class="status-bar"></div>
+
+    {% block header %}{% endblock %}
+
+    {% if messages %}
+      <div class="app-messages">
+        {% for message in messages %}
+          <div class="app-message{% if message.tags %} app-message-{{ message.tags }}{% endif %}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="page-body{% block page_body_class %}{% endblock %}">
+      {% block content %}{% endblock %}
+    </div>
+
+    {% block footer %}{% endblock %}
+
+    {% block bottom_nav %}
+    <nav class="bottom-nav">
+      <a class="nav-item" href="{% url 'home' %}">
+        <img class="icon icon-home-line" src="{% static 'dashboard/icons/icon=home-line.png' %}" alt="" />
+        Home
+      </a>
+      <a class="nav-item{% if request.resolver_match.url_name in 'class-list,class-mine,class-detail,class-preview,class-reservations,class-attendance,sport-list,sport-detail,notice-list,notice-detail,review-list,saved-class-list' %} active{% endif %}" href="{% url 'class-list' %}">
+        <img class="icon icon-class-line" src="{% static 'dashboard/icons/icon=class-line.png' %}" alt="" />
+        Class
+      </a>
+      <a class="nav-item{% if request.resolver_match.url_name in 'me,athlete-verification,athlete-verification-guide' %} active{% endif %}" href="{% url 'me' %}">
+        <img class="icon icon-mypage-line" src="{% static 'dashboard/icons/icon=mypage-line.png' %}" alt="" />
+        My
+      </a>
+    </nav>
+    {% endblock %}
+    <div class="home-indicator"></div>
+  </div>
+  <script src="{% static 'dashboard/js/class.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

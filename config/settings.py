@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'accounts',
     'classes',
     'reservations',
+    'dashboard',
 ]
 
 MIDDLEWARE = [

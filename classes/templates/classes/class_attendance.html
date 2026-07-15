@@ -1,16 +1,40 @@
 {% extends 'base.html' %}
-{% block content %}
-
-<h1>{{ class_obj.title }} 출석</h1>
-
-<ul>
-    {% for item in attendances %}
-        <li>
-            <a href="{% url 'attendance-detail' item.pk %}">
-                {{ item.reservation.user.nickname }} · {{ item.get_status_display }}
-            </a>
-        </li>
-    {% endfor %}
-</ul>
-
+{% load static %}
+{% block title %}출석 관리{% endblock %}
+{% block header %}
+{% url 'class-detail' class_obj.pk as back_url %}
+{% include 'components/simple_header.html' with title="참여자 관리" back_url=back_url %}
+<div class="tab-row">
+  <a class="tab-item" href="{% url 'class-reservations' class_obj.pk %}" style="text-decoration:none; text-align:center;">참여자 명단</a>
+  <span class="tab-item active">회차별 출석</span>
+</div>
 {% endblock %}
+{% block content %}
+<div class="attendance-list" style="padding-top:20px;">
+  {% for item in attendances %}
+    <div class="attendance-row">
+      {% if item.reservation.user.profile_image %}
+        <img class="participant-avatar" src="{{ item.reservation.user.profile_image }}" alt="" style="border-radius:50%; object-fit:cover;" />
+      {% else %}
+        <span class="participant-avatar"></span>
+      {% endif %}
+      <span class="participant-name" style="flex:0 0 auto; margin-right:6px;">{{ item.reservation.user.nickname }}</span>
+      <div class="attend-toggle" style="flex:1;">
+        <form method="post" action="{% url 'attendance-detail' item.pk %}" style="display:contents;">
+          {% csrf_token %}
+          <input type="hidden" name="status" value="ABSENT" />
+          <button type="submit" class="attend-toggle-btn status-absent{% if item.status == 'ABSENT' %} is-active{% endif %}">결석</button>
+        </form>
+        <form method="post" action="{% url 'attendance-detail' item.pk %}" style="display:contents;">
+          {% csrf_token %}
+          <input type="hidden" name="status" value="ATTENDED" />
+          <button type="submit" class="attend-toggle-btn status-present{% if item.status == 'ATTENDED' %} is-active{% endif %}">출석</button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <p class="empty-state">출석 정보가 없어요.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block bottom_nav %}{% endblock %}

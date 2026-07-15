@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}클래스 미리보기{% endblock %}
+{% block page_body_class %} detail-body{% endblock %}
+
+{% block header %}
+{% url 'class-detail' class_obj.pk as edit_url %}
+{% include 'components/simple_header.html' with title="클래스 미리보기" back_url=edit_url|add:"?edit=1" %}
+{% endblock %}
+
+{% block content %}
+<div class="detail-hero"
+     style="{% with photo=class_obj.images.first %}{% if photo %}background-image: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.05) 25%, rgba(0,0,0,0.1) 55%, rgba(0,0,0,0.82) 100%), url('{{ photo.image_url }}'); background-size:cover; background-position:center;{% endif %}{% endwith %}">
+  <span class="preview-badge">미리보기 중</span>
+  <div class="detail-hero-info">
+    <div class="tag-row">
+      <span class="tag-chip">{{ class_obj.sport }}</span>
+      <span class="tag-chip">{{ class_obj.level }}</span>
+    </div>
+    <h2 class="detail-title">{{ class_obj.title }}</h2>
+    <p class="detail-desc">{{ class_obj.one_line_intro }}</p>
+  </div>
+</div>
+
+<div class="detail-content">
+  <div class="coach-summary">
+    {% if class_obj.host.profile_image %}
+      <img class="coach-avatar" src="{{ class_obj.host.profile_image }}" alt="" />
+    {% else %}
+      <img class="coach-avatar" src="{% static 'dashboard/icons/마이페이지 프로필.png' %}" alt="" />
+    {% endif %}
+    <div class="coach-summary-text">
+      <span class="coach-name">{{ class_obj.host.nickname }} 코치</span>
+    </div>
+  </div>
+
+  <section class="detail-section">
+    <h3>클래스 소개</h3>
+    <p>{{ class_obj.description|linebreaksbr }}</p>
+  </section>
+
+  <section class="detail-section">
+    <h3>클래스 정보</h3>
+    <div class="info-list">
+      <div class="info-item">
+        <div class="info-label"><img class="icon icon-star" src="{% static 'dashboard/icons/icon=star.png' %}" alt="" />난이도</div>
+        <div class="info-value">{{ class_obj.level }} · {{ class_obj.target }}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label"><img class="icon icon-calendar" src="{% static 'dashboard/icons/icon=calendar-line.png' %}" alt="" />일정</div>
+        <div class="info-value">
+          {% for schedule in class_obj.schedules.all %}
+            {{ schedule.start_time|date:"Y년 n월 j일 H:i" }} – {{ schedule.end_time|date:"H:i" }}<br />
+          {% empty %}
+            등록된 일정이 없습니다.
+          {% endfor %}
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-label"><img class="icon icon-location" src="{% static 'dashboard/icons/icon=location-line.png' %}" alt="" />장소</div>
+        <div class="info-value">{{ class_obj.location }}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label"><img class="icon icon-group" src="{% static 'dashboard/icons/icon=group.png' %}" alt="" />모집 인원</div>
+        <div class="info-value">최대 {{ class_obj.capacity }}명</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label"><img class="icon icon-money" src="{% static 'dashboard/icons/icon=money.png' %}" alt="" />참가비</div>
+        <div class="info-value">{{ class_obj.price }}원</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="detail-section">
+    <h3>커리큘럼</h3>
+    <p>{{ class_obj.curriculum|linebreaksbr }}</p>
+  </section>
+
+  <section class="detail-section">
+    <h3>코치 소개</h3>
+    <div class="coach-card">
+      <div class="coach-card-top">
+        {% if class_obj.host.profile_image %}
+          <img class="coach-avatar lg" src="{{ class_obj.host.profile_image }}" alt="" />
+        {% else %}
+          <img class="coach-avatar lg" src="{% static 'dashboard/icons/마이페이지 프로필.png' %}" alt="" />
+        {% endif %}
+        <div>
+          <div class="coach-card-name">
+            {{ class_obj.host.nickname }} 코치
+            {% if class_obj.host.is_verified_athlete %}
+              <span class="verified-badge"><img src="{% static 'dashboard/icons/코치마크.png' %}" alt="" /></span>
+            {% endif %}
+          </div>
+          {% if class_obj.host.athlete_verification %}
+            <div class="coach-card-sub">{{ class_obj.host.athlete_verification.sport }} · {{ class_obj.host.athlete_verification.organization }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% if class_obj.host.athlete_verification %}
+        <p class="coach-card-bio">{{ class_obj.host.athlete_verification.career_description|linebreaksbr }}</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block footer %}
+<div class="form-footer">
+  <a class="btn-secondary" href="{% url 'class-detail' class_obj.pk %}?edit=1">수정하기</a>
+  <button type="button" class="btn-primary" id="openPublishConfirmBtn">게시하기</button>
+</div>
+
+<div class="publish-confirm-overlay" id="publishConfirmOverlay">
+  <div class="publish-confirm-card">
+    <h3>클래스를 게시할까요?</h3>
+    <p>게시 후 모집 중 상태로 공개되며,<br />일부 정보는 클래스 관리에서 수정할 수 있어요.</p>
+    <div class="publish-confirm-actions">
+      <button type="button" class="btn-secondary" id="publishCancelBtn">취소</button>
+      <form method="post" action="{% url 'class-preview' class_obj.pk %}" style="display:contents;">
+        {% csrf_token %}
+        <button type="submit" class="btn-primary" style="width:100%;">게시하기</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block bottom_nav %}{% endblock %}

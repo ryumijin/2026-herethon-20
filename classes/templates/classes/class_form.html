@@ -1,14 +1,21 @@
 {% extends 'base.html' %}
+{% load static %}
+{% block title %}클래스 개설{% endblock %}
+{% block header %}
+{% url 'class-list' as back_url %}
+{% include 'components/simple_header.html' with title="클래스 개설" back_url=back_url %}
+{% endblock %}
 {% block content %}
-
-<h1>클래스 개설</h1>
-
-<form method="post">
+<div class="form-content">
+  <h2 class="form-section-title">클래스 정보</h2>
+  <form method="post">
     {% csrf_token %}
-    
-    {{ form.as_p }}
-    
-    <button type="submit">저장</button>
-</form>
-
+    {% include 'components/form_fields.html' with form=form exclude='status' %}
+    {% if form.non_field_errors %}
+      <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+    {% endif %}
+    <p class="form-hint">클래스는 먼저 임시 저장되며, 미리보기 화면에서 최종 게시할 수 있어요.</p>
+    <button type="submit" class="btn-primary" style="width:100%;">임시 저장하고 미리보기</button>
+  </form>
+</div>
 {% endblock %}

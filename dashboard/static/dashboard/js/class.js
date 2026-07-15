@@ -9,17 +9,34 @@
     });
   });
 
+  // 헤더 돋보기 버튼 -> 검색창 펼치기/접기
+  var classSearchToggleBtn = document.getElementById("classSearchToggleBtn");
+  var classSearchBar = document.getElementById("classSearchBar");
+  if (classSearchToggleBtn && classSearchBar) {
+    classSearchToggleBtn.addEventListener("click", function () {
+      var isHidden = classSearchBar.style.display === "none";
+      classSearchBar.style.display = isHidden ? "flex" : "none";
+      if (isHidden) {
+        var input = document.getElementById("classSearchInput");
+        if (input) input.focus();
+      }
+    });
+  }
+
+  // 검색어를 지웠을 때 자동으로 재검색해서 전체 목록 복원
+  var classSearchInput = document.getElementById("classSearchInput");
+  if (classSearchInput && classSearchInput.form) {
+    classSearchInput.addEventListener("input", function () {
+      if (classSearchInput.value.trim() === "") {
+        classSearchInput.form.submit();
+      }
+    });
+  }
+
   // 필터 칩 선택 토글 (종목 / 지역 / 일정 / 난이도)
   document.querySelectorAll(".filter-chip").forEach(function (chip) {
     chip.addEventListener("click", function () {
       chip.classList.toggle("is-active");
-    });
-  });
-
-  // 클래스 카드 클릭 → 상세 조회(참여자) / 관리(개설자) 페이지로 이동
-  document.querySelectorAll(".class-card, .my-class-card").forEach(function (card) {
-    card.addEventListener("click", function () {
-      window.location.href = card.dataset.href || "class_detail.html";
     });
   });
 
@@ -409,6 +426,7 @@
       } else {
         group.classList.remove("is-custom");
         group.querySelector(".select-value").textContent = opt.dataset.value;
+        if (valueInput) valueInput.value = opt.dataset.value;
       }
     });
   });
@@ -420,10 +438,23 @@
     });
   });
 
-  // 파일 업로드 (스텁)
+  // 첨부 파일 미리보기 (실제 파일 input의 change 이벤트로 표시)
   document.querySelectorAll(".upload-box").forEach(function (box) {
-    box.addEventListener("click", function () {
-      console.log("파일 업로드 플로우로 이동");
+    var fileInput = document.getElementById(box.getAttribute("for"));
+    if (!fileInput) return;
+    fileInput.addEventListener("change", function () {
+      var file = fileInput.files && fileInput.files[0];
+      var row = document.getElementById("proofFileRow");
+      if (!row) return;
+      if (file) {
+        var nameEl = document.getElementById("proofFileName");
+        var sizeEl = document.getElementById("proofFileSize");
+        if (nameEl) nameEl.textContent = file.name;
+        if (sizeEl) sizeEl.textContent = (file.size / (1024 * 1024)).toFixed(1) + "MB";
+        row.style.display = "flex";
+      } else {
+        row.style.display = "none";
+      }
     });
   });
 
@@ -431,7 +462,10 @@
   document.querySelectorAll(".file-remove-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var row = btn.closest(".file-row");
-      if (row) row.remove();
+      var group = btn.closest(".field-group");
+      var fileInput = group && group.querySelector('input[type="file"]');
+      if (fileInput) fileInput.value = "";
+      if (row) row.style.display = "none";
     });
   });
 
@@ -442,12 +476,30 @@
     });
   });
 
-  // 프로필 수정 버튼 (스텁)
+  // 프로필 수정 버튼 -> 프로필 수정 페이지(오버레이) 열기
   document.querySelectorAll(".profile-edit-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      console.log("프로필 수정 플로우로 이동");
+    btn.addEventListener("click", function (e) {
+      var overlay = document.getElementById("profile-edit-form");
+      if (!overlay) return;
+      e.preventDefault();
+      overlay.classList.add("is-open");
     });
   });
+
+  // 프로필 수정 페이지 닫기(뒤로가기)
+  var profileEditCloseBtn = document.getElementById("profileEditCloseBtn");
+  if (profileEditCloseBtn) {
+    profileEditCloseBtn.addEventListener("click", function () {
+      var overlay = document.getElementById("profile-edit-form");
+      if (overlay) overlay.classList.remove("is-open");
+    });
+  }
+
+  // 다른 페이지에서 #profile-edit-form 앵커로 바로 들어온 경우 자동으로 열기
+  if (window.location.hash === "#profile-edit-form") {
+    var editOverlay = document.getElementById("profile-edit-form");
+    if (editOverlay) editOverlay.classList.add("is-open");
+  }
 
   // 로그아웃 (스텁)
   document.querySelectorAll(".logout-btn").forEach(function (btn) {

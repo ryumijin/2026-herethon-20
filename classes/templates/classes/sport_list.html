@@ -1,33 +1,34 @@
 {% extends 'base.html' %}
+{% load static %}
+{% block title %}종목{% endblock %}
+{% block header %}
+{% url 'class-list' as back_url %}
+{% include 'components/simple_header.html' with title="종목" back_url=back_url %}
+{% endblock %}
 {% block content %}
-
-<h1>종목</h1>
-
-<form method="get">
-    <input name="q" value="{{ request.GET.q }}" placeholder="종목 검색">
-    <button type="submit">검색</button>
+<form method="get" class="address-search-bar" style="margin: 16px 20px;">
+  <img src="{% static 'dashboard/icons/icon=search.png' %}" alt="" />
+  <input type="text" name="q" value="{{ request.GET.q }}" placeholder="종목 검색" />
 </form>
 
-<ul>
-    {% for sport in sports %}
-        <li>
-            <a href="{% url 'sport-detail' sport.pk %}">
-                {{ sport.name }}
-            </a>
-        </li>
-    {% empty %}
-        <li>종목이 없습니다.</li>
-    {% endfor %}
-</ul>
+<div class="plain-list">
+  {% for sport in sports %}
+    <a class="plain-list-item" href="{% url 'sport-detail' sport.pk %}">
+      <div class="plain-list-title">{{ sport.name }}</div>
+    </a>
+  {% empty %}
+    <p class="empty-state">등록된 종목이 없어요.</p>
+  {% endfor %}
+</div>
 
 {% if user.is_staff %}
+  <div class="form-content">
+    <h2 class="form-section-title">종목 등록</h2>
     <form method="post">
-        {% csrf_token %}
-        
-        {{ form.as_p }}
-        
-        <button type="submit">등록</button>
+      {% csrf_token %}
+      {% include 'components/form_fields.html' with form=form %}
+      <button type="submit" class="btn-primary" style="width:100%;">등록</button>
     </form>
+  </div>
 {% endif %}
-
 {% endblock %}

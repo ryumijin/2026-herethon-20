@@ -1,25 +1,45 @@
 {% extends 'base.html' %}
+{% load static %}
+{% block title %}예약 상세{% endblock %}
+{% block header %}
+{% url 'reservation-list' as back_url %}
+{% include 'components/simple_header.html' with title="예약 상세" back_url=back_url %}
+{% endblock %}
 {% block content %}
+<div class="detail-content">
+  <section class="detail-section" style="padding-top:20px;">
+    <h3>{{ reservation.class_obj.title }}</h3>
+    <div class="info-list">
+      <div class="info-item">
+        <div class="info-label"><img class="icon icon-calendar" src="{% static 'dashboard/icons/icon=calendar-line.png' %}" alt="" />일정</div>
+        <div class="info-value">{{ reservation.schedule.start_time|date:"Y년 n월 j일 H:i" }}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label"><img class="icon icon-star" src="{% static 'dashboard/icons/icon=star.png' %}" alt="" />상태</div>
+        <div class="info-value">{{ reservation.get_status_display }}</div>
+      </div>
+    </div>
+  </section>
 
-<h1>{{ reservation.class_obj.title }} 예약</h1>
-
-<p>
-    {{ reservation.schedule.start_time }} · {{ reservation.get_status_display }}
-</p>
-
-<form method="post">
+  <section class="detail-section">
+    <h3>예약 상태 변경</h3>
+    <form method="post">
+      {% csrf_token %}
+      {% include 'components/form_fields.html' with form=form %}
+      <button type="submit" class="btn-primary" style="width:100%;">상태 저장</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block footer %}
+<div class="status-footer two-btn">
+  <form method="post" action="{% url 'reservation-cancel' reservation.pk %}" style="display:contents;">
     {% csrf_token %}
-    
-    {{ form.as_p }}
-    
-    <button type="submit">상태 저장</button>
-    <button type="submit" name="_method" value="DELETE">삭제</button>
-</form>
-
-<form method="post" action="{% url 'reservation-cancel' reservation.pk %}">
+    <button type="submit" class="btn-secondary" style="width:100%; color:var(--accent); border-color:var(--accent);">예약 취소</button>
+  </form>
+  <form method="post" style="display:contents;">
     {% csrf_token %}
-    
-    <button type="submit">예약 취소</button>
-</form>
-
+    <button type="submit" name="_method" value="DELETE" class="verify-start-btn" style="width:100%;">예약 삭제</button>
+  </form>
+</div>
 {% endblock %}

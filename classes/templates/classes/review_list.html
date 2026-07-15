@@ -1,34 +1,40 @@
 {% extends 'base.html' %}
-{% block content %}
-
-<h1>리뷰</h1>
-
-<!-- ⭐️ 리뷰 목록 영역 -->
-<ul>
-    {% for item in reviews %}
-        <li>
-            {{ item.class_obj }} · 
-            {{ item.user.nickname }} · 
-            {{ item.rating }}점 · 
-            {{ item.content }}
-        </li>
-    {% endfor %}
-</ul>
-
-<!-- ✍️ 리뷰 작성 폼 영역 (로그인 유저 전용) -->
-{% if user.is_authenticated %}
-    <form method="post">
-        {% csrf_token %}
-        
-        <!-- 새로운 리뷰를 작성할 때만 클래스 ID 입력창 노출 -->
-        {% if not review %}
-            <input name="class_id" placeholder="클래스 ID" required>
-        {% endif %}
-        
-        {{ form.as_p }}
-        
-        <button type="submit">저장</button>
-    </form>
-{% endif %}
-
+{% load static %}
+{% block title %}리뷰{% endblock %}
+{% block header %}
+{% url 'class-list' as back_url %}
+{% include 'components/simple_header.html' with title="리뷰" back_url=back_url %}
 {% endblock %}
+{% block content %}
+<div class="plain-list">
+  {% for item in reviews %}
+    <div class="plain-list-item">
+      <div class="plain-list-title">{{ item.class_obj }} · {{ item.rating }}점</div>
+      <div class="plain-list-meta">{{ item.user.nickname }} · {{ item.content }}</div>
+    </div>
+  {% empty %}
+    <p class="empty-state">아직 리뷰가 없어요.</p>
+  {% endfor %}
+</div>
+
+{% if user.is_authenticated %}
+  <div class="form-content">
+    <h2 class="form-section-title">{% if review %}리뷰 수정{% else %}리뷰 작성{% endif %}</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% if not review %}
+        <div class="form-field">
+          <label class="form-field-label" for="class_id">클래스 ID</label>
+          <input type="text" name="class_id" id="class_id" required />
+        </div>
+      {% endif %}
+      {% include 'components/form_fields.html' with form=form %}
+      {% if form.non_field_errors %}
+        <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+      <button type="submit" class="btn-primary" style="width:100%;">저장</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}
+{% block bottom_nav %}{% endblock %}

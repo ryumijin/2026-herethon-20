@@ -1,26 +1,27 @@
 {% extends 'base.html' %}
+{% load static %}
+{% block title %}예약{% endblock %}
+{% block header %}
+{% url 'me' as back_url %}
+{% if user.is_staff %}
+  {% include 'components/simple_header.html' with title="전체 예약" back_url=back_url %}
+{% else %}
+  {% include 'components/simple_header.html' with title="예약한 클래스" back_url=back_url %}
+{% endif %}
+{% endblock %}
 {% block content %}
-
-<h1>예약</h1>
-
 {% if form.non_field_errors %}
-    <div class="errors">
-        {{ form.non_field_errors }}
-    </div>
+  <div class="form-error-box" style="margin-top:16px;">{{ form.non_field_errors|join:', ' }}</div>
 {% endif %}
 
-<ul>
-    {% for item in reservations %}
-        <li>
-            <a href="{% url 'reservation-detail' item.pk %}">
-                {{ item.class_obj.title }} · 
-                {{ item.schedule.start_time }} · 
-                {{ item.get_status_display }}
-            </a>
-        </li>
-    {% empty %}
-        <li>예약이 없습니다.</li>
-    {% endfor %}
-</ul>
-
+<div class="plain-list">
+  {% for item in reservations %}
+    <a class="plain-list-item" href="{% url 'reservation-detail' item.pk %}">
+      <div class="plain-list-title">{{ item.class_obj.title }}</div>
+      <div class="plain-list-meta">{{ item.schedule.start_time|date:"Y년 n월 j일 H:i" }} · {{ item.get_status_display }}</div>
+    </a>
+  {% empty %}
+    <p class="empty-state">예약한 클래스가 없어요.</p>
+  {% endfor %}
+</div>
 {% endblock %}

@@ -1,45 +1,280 @@
 {% extends 'base.html' %}
-{% block content %}
+{% load static %}
+{% load text_filters %}
+{% block title %}{{ class_obj.title }}{% endblock %}
+{% block page_body_class %} detail-body{% endblock %}
 
-<h1>{{ class_obj.title }}</h1>
-
-{% if editing %}
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button>저장</button>
-        <button name="_method" value="DELETE">삭제</button>
-    </form>
-{% else %}
-    <p><strong>{{ class_obj.one_line_intro }}</strong></p>
-
-    <p>{{ class_obj.description }}</p>
-    <p>{{ class_obj.sport }} · {{ class_obj.location }} · {{ class_obj.price }}원</p>
-
-    <h2>일정</h2>
-    <ul>
-        {% for schedule in class_obj.schedules.all %}
-            <li>
-                {{ schedule.start_time }} ~ {{ schedule.end_time }} ({{ schedule.current_participants }}/{{ schedule.max_participants }})
-                {% if user.is_authenticated %}
-                    <form method="post" action="{% url 'reservation-list' %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="schedule_id" value="{{ schedule.pk }}">
-                        <button>예약</button>
-                    </form>
-                {% endif %}
-            </li>
-        {% endfor %}
-    </ul>
-
-    {% if user == class_obj.host or user.is_staff %}
-        <a href="?edit=1">수정</a>
-        
-        <form method="post" action="{% url 'class-preview' class_obj.pk %}">
-            {% csrf_token %}
-            <button>공개</button>
+{% block header %}
+{% if not editing %}
+{% with photo=class_obj.images.first %}
+<div class="detail-hero{% if photo %} detail-hero-photo-2{% endif %}"
+     style="{% if photo %}background-image: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.05) 25%, rgba(0,0,0,0.1) 55%, rgba(0,0,0,0.82) 100%), url('{{ photo.image_url }}'); background-size:cover; background-position:center;{% endif %}">
+  <header class="detail-hero-header">
+    <a class="icon-btn back-btn" href="{% url 'class-list' %}" aria-label="뒤로가기">
+      <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
+    </a>
+    <h1>클래스 상세</h1>
+    {% with saved_pk=class_obj|saved_class_id:user %}
+      {% if saved_pk %}
+        <form method="post" action="{% url 'saved-class-detail' saved_pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="_method" value="DELETE" />
+          <button type="submit" class="bookmark-btn is-bookmarked" aria-label="북마크 취소">
+            <img class="icon icon-bookmark-fill" src="{% static 'dashboard/icons/icon=bookmark-fill.png' %}" alt="" />
+          </button>
         </form>
-    {% endif %}
+      {% else %}
+        <form method="post" action="{% url 'saved-class-list' %}">
+          {% csrf_token %}
+          <input type="hidden" name="class_id" value="{{ class_obj.pk }}" />
+          <button type="submit" class="bookmark-btn" aria-label="북마크">
+            <img class="icon icon-bookmark-line" src="{% static 'dashboard/icons/icon=bookmark-line.png' %}" alt="" />
+          </button>
+        </form>
+      {% endif %}
+    {% endwith %}
+  </header>
 
+  <div class="detail-hero-info">
+    <div class="tag-row">
+      <span class="tag-chip">{{ class_obj.sport }}</span>
+      <span class="tag-chip">{{ class_obj.level }}</span>
+      {% if '여성' in class_obj.title %}
+        <span class="tag-chip">여성 전용</span>
+      {% else %}
+        <span class="tag-chip">{{ class_obj.get_status_display }}</span>
+      {% endif %}
+    </div>
+    <h2 class="detail-title">{{ class_obj.title }}</h2>
+    <p class="detail-desc">{{ class_obj.one_line_intro }}</p>
+  </div>
+</div>
+{% endwith %}
+{% else %}
+{% url 'class-detail' class_obj.pk as back_url %}
+{% include 'components/simple_header.html' with title="클래스 정보 수정" back_url=back_url %}
 {% endif %}
 {% endblock %}
+
+{% block content %}
+{% if editing %}
+  <div class="form-content">
+    <form method="post">
+      {% csrf_token %}
+      {% include 'components/form_fields.html' with form=form %}
+      {% if form.non_field_errors %}
+        <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+      <button type="submit" class="btn-primary" style="width:100%;">저장</button>
+    </form>
+    {% if user == class_obj.host or user.is_staff %}
+      <form method="post" action="{% url 'class-delete' class_obj.pk %}" style="margin-top:12px;" onsubmit="return confirm('클래스를 삭제할까요?');">
+        {% csrf_token %}
+        <button type="submit" class="btn-secondary" style="width:100%; color:var(--accent); border-color:var(--accent);">클래스 삭제</button>
+      </form>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="detail-content">
+    <div class="coach-summary">
+      {% if class_obj.host.profile_image %}
+        <img class="coach-avatar" src="{{ class_obj.host.profile_image }}" alt="" />
+      {% else %}
+        <img class="coach-avatar" src="{% static 'dashboard/icons/마이페이지 프로필.png' %}" alt="" />
+      {% endif %}
+      <div class="coach-summary-text">
+        <span class="coach-name">{{ class_obj.host.nickname }} 코치</span>
+        {% if class_obj.host.athlete_verification %}
+          <span class="coach-desc">{{ class_obj.host.athlete_verification.organization|default:class_obj.host.athlete_verification.sport|split:' · '|first }}</span>
+        {% endif %}
+      </div>
+      <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+    </div>
+
+    <section class="detail-section">
+      <h3>클래스 소개</h3>
+      <p>{{ class_obj.description|linebreaksbr }}</p>
+    </section>
+
+    <section class="detail-section">
+      <h3>클래스 정보</h3>
+      <div class="info-list">
+        <div class="info-item">
+          <div class="info-label"><img class="icon icon-star" src="{% static 'dashboard/icons/icon=star.png' %}" alt="" />난이도</div>
+          <div class="info-value">{{ class_obj.level }} · {{ class_obj.target }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"><img class="icon icon-calendar" src="{% static 'dashboard/icons/icon=calendar-line.png' %}" alt="" />일정</div>
+          <div class="info-value">
+            {% with schedule=class_obj.schedules.first %}
+              {% if schedule %}
+                {{ schedule.start_time|date:"Y년 n월 j일" }} – {{ schedule.end_time|date:"n월 j일" }}<br />
+                매주 {{ schedule.start_time|weekday_kr }} {{ schedule.start_time|date:"A g:i" }} – {{ schedule.end_time|date:"A g:i" }} (총 {{ schedule|weeks_count }}회)
+              {% else %}
+                등록된 일정이 없습니다.
+              {% endif %}
+            {% endwith %}
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"><img class="icon icon-location" src="{% static 'dashboard/icons/icon=location-line.png' %}" alt="" />장소</div>
+          <div class="info-value">{{ class_obj.location }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"><img class="icon icon-group" src="{% static 'dashboard/icons/icon=group.png' %}" alt="" />모집 인원</div>
+          <div class="info-value">최대 {{ class_obj.capacity }}명</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"><img class="icon icon-money" src="{% static 'dashboard/icons/icon=money.png' %}" alt="" />참가비</div>
+          <div class="info-value">
+            {% with schedule=class_obj.schedules.first %}
+              {% if schedule %}
+                {% with weeks=schedule|weeks_count %}
+                  총 {{ class_obj.price|mul:weeks }}원 (회차당 {{ class_obj.price }}원)
+                {% endwith %}
+              {% else %}
+                {{ class_obj.price }}원
+              {% endif %}
+            {% endwith %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {% if '###GOAL###' in class_obj.curriculum %}
+      {% with parts=class_obj.curriculum|split:'###GOAL###' %}
+        {% with weeks_raw=parts.0 rest=parts.1|split:'###PREP###' %}
+          <section class="detail-section">
+            <h3>{% with s=class_obj.schedules.first %}{% if s %}{{ s|weeks_count }}{% else %}0{% endif %}{% endwith %}주 동안 이렇게 배워요</h3>
+            <div class="curriculum-list">
+              {% for week in weeks_raw|split:'||' %}
+                {% with week_parts=week|split:'::' %}
+                  <div class="curriculum-item">
+                    <div class="curriculum-title">{{ week_parts.0 }}</div>
+                    <div class="curriculum-desc">{{ week_parts.1 }}</div>
+                  </div>
+                {% endwith %}
+              {% endfor %}
+            </div>
+          </section>
+
+          {% with goal_text=rest.0 prep_raw=rest.1 %}
+            {% if goal_text %}
+              <section class="detail-section">
+                <h3>클래스 목표</h3>
+                <p>{{ goal_text }}</p>
+              </section>
+            {% endif %}
+            {% if prep_raw %}
+              <section class="detail-section">
+                <h3>준비물</h3>
+                <ul class="prep-list">
+                  {% for item in prep_raw|split:'||' %}
+                    <li>{{ item }}</li>
+                  {% endfor %}
+                </ul>
+              </section>
+            {% endif %}
+          {% endwith %}
+        {% endwith %}
+      {% endwith %}
+    {% else %}
+      <section class="detail-section">
+        <h3>커리큘럼</h3>
+        <p>{{ class_obj.curriculum|linebreaksbr }}</p>
+      </section>
+    {% endif %}
+
+    {% if class_obj.notices.all %}
+      <section class="detail-section">
+        <h3>공지</h3>
+        {% for notice in class_obj.notices.all %}
+          <p><strong>{{ notice.title }}</strong><br />{{ notice.content|linebreaksbr }}</p>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    <section class="detail-section">
+      <h3>코치 소개</h3>
+      <div class="coach-card">
+        <div class="coach-card-top">
+          {% if class_obj.host.profile_image %}
+            <img class="coach-avatar lg" src="{{ class_obj.host.profile_image }}" alt="" />
+          {% else %}
+            <img class="coach-avatar lg" src="{% static 'dashboard/icons/마이페이지 프로필.png' %}" alt="" />
+          {% endif %}
+          <div>
+            <div class="coach-card-name">
+              {{ class_obj.host.nickname }} 코치
+              {% if class_obj.host.is_verified_athlete %}
+                <span class="verified-badge"><img src="{% static 'dashboard/icons/코치마크.png' %}" alt="" /></span>
+              {% endif %}
+            </div>
+            {% if class_obj.host.athlete_verification %}
+              <div class="coach-card-sub">{{ class_obj.host.athlete_verification.organization|default:class_obj.host.athlete_verification.sport }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% if class_obj.host.athlete_verification %}
+          <p class="coach-card-bio">{{ class_obj.host.athlete_verification.career_description|linebreaksbr }}</p>
+        {% endif %}
+        <div class="coach-profile-link-wrap">
+          <button type="button" class="coach-profile-link">코치 프로필 전체 보기 <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" /></button>
+        </div>
+      </div>
+    </section>
+
+    {% if user == class_obj.host or user.is_staff %}
+      <section class="detail-section">
+        <h3>클래스 관리</h3>
+        <div class="mypage-list" style="padding:0;">
+          <a class="mypage-list-item" href="?edit=1" style="padding-left:0; padding-right:0;">
+            <span class="label">클래스 정보 수정</span>
+            <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+          </a>
+          {% if class_obj.status == 'DRAFT' %}
+            <a class="mypage-list-item" href="{% url 'class-preview' class_obj.pk %}" style="padding-left:0; padding-right:0;">
+              <span class="label">미리보기 및 게시</span>
+              <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+            </a>
+          {% endif %}
+          <a class="mypage-list-item" href="{% url 'class-reservations' class_obj.pk %}" style="padding-left:0; padding-right:0;">
+            <span class="label">참여자 관리</span>
+            <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+          </a>
+          <a class="mypage-list-item" href="{% url 'class-attendance' class_obj.pk %}" style="padding-left:0; padding-right:0;">
+            <span class="label">출석 관리</span>
+            <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+          </a>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block footer %}
+{% if not editing %}
+  <div class="detail-footer">
+    {% with schedule=class_obj.schedules.first %}
+      {% with weeks=schedule|weeks_count %}
+        <div class="price-block">
+          <div class="price-per">회당 <strong>{{ class_obj.price }}원</strong></div>
+          <div class="price-total">{{ weeks }}주 과정 · 총 {{ weeks }}회 {{ class_obj.price|mul:weeks }}원</div>
+        </div>
+        {% if schedule and user.is_authenticated and class_obj.status == 'OPEN' and schedule.current_participants < schedule.max_participants and user != class_obj.host %}
+          <form method="post" action="{% url 'reservation-list' %}" style="display:contents;">
+            {% csrf_token %}
+            <input type="hidden" name="schedule_id" value="{{ schedule.pk }}" />
+            <button type="submit" class="apply-btn">신청하기</button>
+          </form>
+        {% else %}
+          <button type="button" class="apply-btn" disabled>신청하기</button>
+        {% endif %}
+      {% endwith %}
+    {% endwith %}
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block bottom_nav %}{% if not editing %}{{ block.super }}{% endif %}{% endblock %}
