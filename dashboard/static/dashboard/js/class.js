@@ -452,6 +452,10 @@
   // 하단 탭 전환
   document.querySelectorAll(".nav-item").forEach(function (item) {
     item.addEventListener("click", function () {
+      if (item.dataset.href) {
+        window.location.href = item.dataset.href;
+        return;
+      }
       document.querySelectorAll(".nav-item").forEach(function (i) {
         i.classList.remove("active");
       });
