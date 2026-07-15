@@ -18,7 +18,7 @@
       </button>
       <h1>기본 정보 작성</h1>
     </header>
-    <div class="form-progress"><div class="form-progress-fill" style="width: 35%"></div></div>
+    <div class="form-progress"><div class="form-progress-fill" style="width: 50%"></div></div>
 
     <div class="page-body">
       <div class="form-content">
@@ -40,7 +40,7 @@
         <div class="form-field select-group">
           <div class="form-field-label">종목</div>
           <button class="select-field" type="button">
-            <span class="select-value">축구</span>
+            <span class="select-value" id="sportValue">축구</span>
             <img class="icon icon-down" src="../../static/dashboard/icons/icon=down-line.png" alt="" />
           </button>
           <div class="select-dropdown">
@@ -71,18 +71,18 @@
         <div class="form-field">
           <div class="form-field-label">
             클래스명
-            <span class="form-field-counter"><span class="char-count">10</span>/30</span>
+            <span class="form-field-counter"><span class="char-count">0</span>/30</span>
           </div>
-          <input class="text-input" type="text" maxlength="30" value="자유형 자세 교정반" />
+          <input class="text-input" id="classNameInput" type="text" maxlength="30" placeholder="클래스명을 입력해 주세요." />
         </div>
 
         <!-- 한 줄 소개 -->
         <div class="form-field">
           <div class="form-field-label">
             한 줄 소개
-            <span class="form-field-counter"><span class="char-count">37</span>/50</span>
+            <span class="form-field-counter"><span class="char-count">0</span>/50</span>
           </div>
-          <textarea class="textarea-input" maxlength="50" rows="2">25m는 가능하지만 자세가 불안한 사람을 위한 자유형 교정 클래스</textarea>
+          <textarea class="textarea-input" maxlength="50" rows="2" placeholder="클래스의 한 줄 소개를 작성해 주세요."></textarea>
         </div>
 
         <!-- 난이도 -->
@@ -99,7 +99,7 @@
               <span>중급</span>
             </label>
             <div class="radio-detail is-visible">
-              <input class="text-input" type="text" value="자유형 기본 동작을 할 수 있는 사람" />
+              <input class="text-input" type="text" placeholder="상세한 참여 조건을 적어주세요. (선택)" />
             </div>
 
             <label class="radio-option">
@@ -114,13 +114,13 @@
         <!-- 클래스 소개 -->
         <div class="form-field">
           <div class="form-field-label">클래스 소개</div>
-          <textarea class="textarea-input" rows="3">자유형으로 25m 이상 이동할 수 있지만 호흡, 팔 궤적, 발차기, 몸의 균형이 불안한 참여자를 위한 자세 교정 클래스입니다.</textarea>
+          <textarea class="textarea-input" rows="3" placeholder="클래스 소개를 구체적으로 작성해 주세요."></textarea>
         </div>
 
         <!-- 수업 목표 -->
         <div class="form-field">
           <div class="form-field-label">수업 목표</div>
-          <textarea class="textarea-input" rows="2">자유형 자세를 점검하고 호흡·팔동작·발차기의 균형을 교정해 안정적으로 50m를 완주합니다.</textarea>
+          <textarea class="textarea-input" id="classGoalInput" rows="2" placeholder="수업 목표를 작성해 주세요."></textarea>
         </div>
 
         <!-- 커리큘럼 -->
@@ -131,42 +131,9 @@
             <div class="curriculum-form-item">
               <div class="curriculum-form-row">
                 <span class="index-label">1회차 ·</span>
-                <input class="text-input" type="text" value="현재 자세 점검" />
+                <input class="text-input" type="text" placeholder="해당 회차의 제목을 작성해 주세요." />
               </div>
-              <textarea class="textarea-input" rows="2">자유형 25m를 기준으로 호흡, 팔동작, 발차기 문제를 확인합니다.</textarea>
-            </div>
-
-            <div class="curriculum-form-item">
-              <div class="curriculum-form-row">
-                <span class="index-label">2회차 ·</span>
-                <input class="text-input" type="text" value="호흡과 롤링 교정" />
-                <button class="curriculum-remove-btn" aria-label="삭제">
-                  <img src="../../static/dashboard/icons/icon=minus-circle-line.png" alt="" />
-                </button>
-              </div>
-              <textarea class="textarea-input" rows="2">고개를 과하게 들지 않고 몸의 회전으로 호흡하는 방법을 연습합니다.</textarea>
-            </div>
-
-            <div class="curriculum-form-item">
-              <div class="curriculum-form-row">
-                <span class="index-label">3회차 ·</span>
-                <input class="text-input" type="text" value="팔 궤적과 추진력" />
-                <button class="curriculum-remove-btn" aria-label="삭제">
-                  <img src="../../static/dashboard/icons/icon=minus-circle-line.png" alt="" />
-                </button>
-              </div>
-              <textarea class="textarea-input" rows="2">물잡기, 당기기, 밀기 동작을 나누어 자유형 팔동작을 교정합니다.</textarea>
-            </div>
-
-            <div class="curriculum-form-item">
-              <div class="curriculum-form-row">
-                <span class="index-label">4회차 ·</span>
-                <input class="text-input" type="text" value="50m 연결 연습" />
-                <button class="curriculum-remove-btn" aria-label="삭제">
-                  <img src="../../static/dashboard/icons/icon=minus-circle-line.png" alt="" />
-                </button>
-              </div>
-              <textarea class="textarea-input" rows="2">교정한 자세를 유지하며 50m 자유형을 안정적으로 완주합니다.</textarea>
+              <textarea class="textarea-input" rows="2" placeholder="해당 회차의 설명을 간단히 작성해 주세요."></textarea>
             </div>
           </div>
 

@@ -47,7 +47,7 @@
   // 클래스 개설 버튼
   document.querySelectorAll(".create-class-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      window.location.href = "class_create.html";
+      window.location.href = "class_create_intent.html";
     });
   });
 
@@ -65,10 +65,10 @@
     });
   });
 
-  // 클래스 개설 카드 클릭 → 기본 정보 작성으로 이동
+  // 클래스 개설 카드 클릭 → 수업 방향 정하기로 이동
   document.querySelectorAll(".add-class-card").forEach(function (card) {
     card.addEventListener("click", function () {
-      window.location.href = "class_create.html";
+      window.location.href = "class_create_intent.html";
     });
   });
 
@@ -147,6 +147,68 @@
       }
     });
   });
+
+  // 수업 방향 정하기: 칩 단일 선택
+  document.querySelectorAll(".choice-chip-row").forEach(function (row) {
+    row.querySelectorAll(".choice-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        row.querySelectorAll(".choice-chip").forEach(function (c) {
+          c.classList.remove("is-selected");
+        });
+        chip.classList.add("is-selected");
+      });
+    });
+  });
+
+  // 수업 방향 정하기 → 기본 정보 작성으로 답변 전달
+  var intentSubmitBtn = document.getElementById("intentSubmitBtn");
+  if (intentSubmitBtn) {
+    intentSubmitBtn.addEventListener("click", function () {
+      var sportChip = document.querySelector("#sportChips .choice-chip.is-selected");
+      var strengthChip = document.querySelector("#strengthChips .choice-chip.is-selected");
+      var levelRadio = document.querySelector('#levelRadios input[name="intent-level"]:checked');
+      var goalInput = document.getElementById("goalInput");
+
+      localStorage.setItem(
+        "classIntent",
+        JSON.stringify({
+          sport: sportChip ? sportChip.dataset.value : "",
+          title: strengthChip ? strengthChip.dataset.value : "",
+          level: levelRadio ? levelRadio.value : "",
+          goal: goalInput ? goalInput.value : "",
+        })
+      );
+      window.location.href = "class_create.html";
+    });
+  }
+
+  // 기본 정보 작성: 이전 단계 답변 반영
+  var sportValueEl = document.getElementById("sportValue");
+  if (sportValueEl) {
+    var savedIntent = null;
+    try {
+      savedIntent = JSON.parse(localStorage.getItem("classIntent"));
+    } catch (e) {
+      savedIntent = null;
+    }
+    if (savedIntent) {
+      if (savedIntent.sport) sportValueEl.textContent = savedIntent.sport;
+      var classNameInput = document.getElementById("classNameInput");
+      if (classNameInput && savedIntent.title) {
+        classNameInput.value = savedIntent.title;
+        classNameInput.dispatchEvent(new Event("input"));
+      }
+      var classGoalInput = document.getElementById("classGoalInput");
+      if (classGoalInput && savedIntent.goal) classGoalInput.value = savedIntent.goal;
+      if (savedIntent.level) {
+        var levelInput = document.querySelector('input[name="level"][value="' + savedIntent.level + '"]');
+        if (levelInput) {
+          levelInput.checked = true;
+          levelInput.closest(".radio-group").dispatchEvent(new Event("change"));
+        }
+      }
+    }
+  }
 
   // 종목 선택 드롭다운
   document.querySelectorAll(".select-field").forEach(function (field) {
