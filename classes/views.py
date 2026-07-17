@@ -6,7 +6,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
-from reservations.models import Attendance
+from reservations.models import Attendance, Reservation
 from .forms import ClassForm, ClassImageForm, ClassScheduleForm, NoticeForm, ReviewForm, SportForm
 from .models import Class, ClassImage, ClassSchedule, Notice, Review, SavedClass, Sport
 
@@ -151,9 +151,13 @@ def class_detail(request, pk):
     
     # 현재 로그인 유저의 북마크(찜) 여부를 체크해서 템플릿에 전달
     is_bookmarked = False
+    is_reserved = False
     if request.user.is_authenticated:
         is_bookmarked = SavedClass.objects.filter(user=request.user, class_obj=obj).exists()
-        
+        schedule = obj.schedules.first()
+        if schedule:
+            is_reserved = Reservation.objects.filter(user=request.user, schedule=schedule).exclude(status=Reservation.Status.CANCELED).exists()
+
     editing = request.GET.get('edit') == '1'
     if request.method == 'POST':
         if not _host_allowed(request.user, obj):
@@ -169,10 +173,11 @@ def class_detail(request, pk):
         form = ClassForm(instance=obj)
         
     return render(request, 'classes/class_detail.html', {
-        'class_obj': obj, 
-        'form': form, 
+        'class_obj': obj,
+        'form': form,
         'editing': editing,
-        'is_bookmarked': is_bookmarked
+        'is_bookmarked': is_bookmarked,
+        'is_reserved': is_reserved,
     })
 
 

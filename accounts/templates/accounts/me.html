@@ -60,11 +60,11 @@
 <div class="profile-edit-overlay" id="profile-edit-form">
   <header class="simple-header">
     {% if request.GET.next == 'athlete-verification' %}
-      <a class="icon-btn back-btn" href="{% url 'athlete-verification' %}" aria-label="뒤로가기">
+      <a class="icon-btn" id="profileEditCloseBtn" href="{% url 'athlete-verification' %}" aria-label="뒤로가기">
         <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
       </a>
     {% else %}
-      <button type="button" class="icon-btn back-btn" id="profileEditCloseBtn" aria-label="뒤로가기">
+      <button type="button" class="icon-btn" id="profileEditCloseBtn" aria-label="뒤로가기">
         <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
       </button>
     {% endif %}

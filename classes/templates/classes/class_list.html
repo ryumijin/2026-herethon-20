@@ -3,20 +3,22 @@
 {% load text_filters %}
 {% block title %}Class{% endblock %}
 {% block header %}
-<header class="app-header">
-  <h1>Class</h1>
-  <div class="header-actions">
-    <button type="button" class="icon-btn" id="classSearchToggleBtn" aria-label="검색">
-      <img class="icon icon-search" src="{% static 'dashboard/icons/icon=search.png' %}" alt="" />
-    </button>
-  </div>
-</header>
+{% if request.GET.saved == '1' %}
+  {% url 'class-list' as back_url %}
+  {% include 'components/simple_header.html' with title="북마크한 클래스" back_url=back_url %}
+{% else %}
+  <header class="app-header">
+    <h1>Class</h1>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="classSearchToggleBtn" aria-label="검색">
+        <img class="icon icon-search" src="{% static 'dashboard/icons/icon=search.png' %}" alt="" />
+      </button>
+    </div>
+  </header>
+{% endif %}
 {% endblock %}
 {% block content %}
 {% if request.GET.saved == '1' %}
-  <div class="section-header">
-    <h2>북마크한 클래스</h2>
-  </div>
   <div class="class-list">
     {% for saved in user.saved_classes.all %}
       {% with item=saved.class_obj %}
