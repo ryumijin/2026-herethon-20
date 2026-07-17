@@ -36,6 +36,7 @@ body {
   width: 393px;
   max-width: 100%;
   height: 852px;
+  max-height: 100vh;
   margin: 0 auto;
   background: #fff;
   display: flex;
@@ -255,6 +256,20 @@ body {
   flex-direction: column;
   gap: 16px;
   padding: 0 20px 28px;
+}
+.class-scroll {
+  display: flex;
+  gap: 12px;
+  padding: 0 20px 28px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.class-scroll::-webkit-scrollbar {
+  display: none;
+}
+.class-scroll .class-card {
+  flex: 0 0 85%;
+  min-width: 260px;
 }
 .class-card {
   position: relative;
@@ -634,6 +649,16 @@ body {
   width: 22px;
   height: 22px;
 }
+.simple-header #coachProfileCloseBtn,
+.simple-header #profileEditCloseBtn {
+  position: absolute;
+  left: 20px;
+}
+.simple-header #coachProfileCloseBtn .icon-left,
+.simple-header #profileEditCloseBtn .icon-left {
+  width: 22px;
+  height: 22px;
+}
 
 /* ===== 선수 인증 신청 ===== */
 .verify-request-content {
@@ -775,6 +800,7 @@ body {
 }
 
 .upload-box {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -786,6 +812,13 @@ body {
   border-radius: 14px;
   background: rgba(255, 90, 54, 0.06);
   cursor: pointer;
+  overflow: hidden;
+}
+.upload-box .upload-icon-circle,
+.upload-box .upload-title,
+.upload-box .upload-hint {
+  position: relative;
+  z-index: 1;
 }
 .upload-box .upload-icon-circle {
   width: 40px;
@@ -1254,6 +1287,7 @@ body {
   border-bottom: 1px solid var(--border);
   background: none;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 .venue-result-item .result-title-row {
@@ -1265,6 +1299,9 @@ body {
   font-size: 14.5px;
   font-weight: 700;
   color: var(--text-primary);
+}
+.venue-result-item.is-selected .result-title {
+  color: var(--accent);
 }
 .venue-result-item .result-addr {
   margin-top: 4px;
@@ -1315,6 +1352,48 @@ body {
   background: #fff;
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15);
+}
+.address-sheet.is-compact {
+  height: auto;
+  max-height: 70%;
+  padding-bottom: 24px;
+}
+.filter-sheet-title {
+  flex: none;
+  margin: 0 20px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.filter-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 20px;
+}
+.filter-date-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 20px;
+}
+.filter-date-form input[type="date"] {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font: inherit;
+  color: var(--text-primary);
+  background: #fff;
+}
+.filter-date-form .btn-primary {
+  width: 100%;
+}
+.filter-date-reset {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
 }
 .sheet-handle {
   flex: none;
@@ -2423,17 +2502,17 @@ body {
 /* ===== Django 연동 공통 (메시지 / 에러 / 빈 상태 / 일반 리스트) ===== */
 .app-messages { flex: none; padding: 10px 20px 0; display: flex; flex-direction: column; gap: 6px; }
 .app-message {
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: #f0f0f0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: transparent;
   color: var(--text-primary);
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
 }
-.app-message-success { background: rgba(217, 255, 77, 0.35); }
-.app-message-error { background: rgba(255, 90, 54, 0.12); color: var(--accent); }
-.app-message-info { background: #eef4ff; color: #2b6cb0; }
-.app-message-warning { background: #fff6e0; color: #8a5a00; }
+.app-message-success { background: transparent; color: #6b8f00; }
+.app-message-error { background: transparent; color: var(--accent); }
+.app-message-info { background: transparent; color: #2b6cb0; }
+.app-message-warning { background: transparent; color: #8a5a00; }
 
 .field-error { margin: 4px 0 0; font-size: 12px; color: var(--accent); }
 .form-field input[aria-invalid="true"],
@@ -2499,6 +2578,25 @@ body {
   min-height: 90px;
   resize: vertical;
 }
+/* 참가비 등 number input의 위아래 화살표(스피너) 제거 */
+.field-plain-form input[type="number"],
+.form-field input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.field-plain-form input[type="number"]::-webkit-outer-spin-button,
+.field-plain-form input[type="number"]::-webkit-inner-spin-button,
+.form-field input[type="number"]::-webkit-outer-spin-button,
+.form-field input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+/* 상세정보/커리큘럼 입력창은 수동 리사이즈 대신 입력한 만큼 자동으로 높이가 늘어난다 (class.js autoGrowTextarea) */
+.form-field textarea.textarea-input {
+  resize: none;
+  overflow: hidden;
+}
 
 .form-field input.session-count-input {
   width: 64px;
@@ -2548,4 +2646,9 @@ body {
   min-height: 40px;
   padding-top: 2px;
   align-self: flex-start;
+}
+/* 주요 경력: 수동 리사이즈 대신 입력한 만큼 자동으로 높이 조절 (class.js autoGrowTextarea) */
+#id_career_description {
+  resize: none;
+  overflow: hidden;
 }

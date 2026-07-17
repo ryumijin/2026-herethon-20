@@ -13,6 +13,10 @@ class ClassForm(forms.ModelForm):
     class Meta:
         model = Class
         exclude = ('host', 'created_at', 'updated_at')
+        widgets = {
+            'description': forms.Textarea(attrs={'class': 'textarea-input', 'rows': 4}),
+            'target': forms.TextInput(attrs={'placeholder': '상세한 참여 조건을 적어주세요. (선택)'}),
+        }
 
 
 class ClassImageForm(forms.ModelForm):

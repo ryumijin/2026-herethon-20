@@ -17,7 +17,7 @@
 
       <!-- 종목 선택 -->
       {% with sport_val=form.sport.value %}
-      <div class="field-group select-group{% if sport_val and sport_val != '축구' and sport_val != '야구' and sport_val != '농구' and sport_val != '배드민턴' %} is-custom{% endif %}">
+      <div class="field-group select-group{% if sport_val and sport_val not in sport_names %} is-custom{% endif %}">
         <div class="field-label">종목 <span class="field-required">(필수)</span></div>
         <div class="select-field">
           <span class="select-value">{{ form.sport.value|default:"종목을 선택해 주세요" }}</span>
@@ -27,22 +27,12 @@
           </button>
         </div>
         <div class="select-dropdown">
-          <button class="select-option{% if form.sport.value == '축구' %} is-selected{% endif %}" data-value="축구" type="button">
-            축구
-            <img class="icon-check" src="{% static 'dashboard/icons/icon=check-line.png' %}" alt="" />
-          </button>
-          <button class="select-option{% if form.sport.value == '야구' %} is-selected{% endif %}" data-value="야구" type="button">
-            야구
-            <img class="icon-check" src="{% static 'dashboard/icons/icon=check-line.png' %}" alt="" />
-          </button>
-          <button class="select-option{% if form.sport.value == '농구' %} is-selected{% endif %}" data-value="농구" type="button">
-            농구
-            <img class="icon-check" src="{% static 'dashboard/icons/icon=check-line.png' %}" alt="" />
-          </button>
-          <button class="select-option{% if form.sport.value == '배드민턴' %} is-selected{% endif %}" data-value="배드민턴" type="button">
-            배드민턴
-            <img class="icon-check" src="{% static 'dashboard/icons/icon=check-line.png' %}" alt="" />
-          </button>
+          {% for sport in sports %}
+            <button class="select-option{% if form.sport.value == sport.name %} is-selected{% endif %}" data-value="{{ sport.name }}" type="button">
+              {{ sport.name }}
+              <img class="icon-check" src="{% static 'dashboard/icons/icon=check-line.png' %}" alt="" />
+            </button>
+          {% endfor %}
           <button class="select-option" data-value="" data-custom="true" type="button">
             기타(직접 입력)
             <img class="icon-check" src="{% static 'dashboard/icons/icon=check-line.png' %}" alt="" />

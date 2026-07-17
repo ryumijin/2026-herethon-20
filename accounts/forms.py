@@ -11,7 +11,14 @@ class SignupForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ('email', 'nickname', 'profile_image', 'region')
+        fields = ('email', 'nickname', 'region')
+        widgets = {
+            'region': forms.TextInput(attrs={
+                'readonly': 'readonly',
+                'placeholder': '활동 지역을 선택해 주세요.',
+                'style': 'flex:1; border:none; outline:none; background:none; font:inherit; color:inherit; cursor:pointer;',
+            }),
+        }
 
     def save(self, commit=True):
         user = super().save(commit=False)

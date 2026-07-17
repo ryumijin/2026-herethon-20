@@ -6,6 +6,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from classes.models import Sport
+from classes.views import REGION_CHOICES
+
 from .forms import AthleteVerificationForm, ProfileForm, SignupForm
 from .models import AthleteVerification
 
@@ -18,7 +21,7 @@ def signup(request):
         auth_login(request, user)  # 회원가입 후 즉시 로그인 처리
         messages.success(request, '회원가입이 완료되었습니다.')
         return redirect('me')
-    return render(request, 'accounts/signup.html', {'form': form})
+    return render(request, 'accounts/signup.html', {'form': form, 'region_choices': REGION_CHOICES})
 
 
 # 로그인 함수
@@ -76,9 +79,12 @@ def athlete_verification(request):
         messages.success(request, '선수 인증을 신청했습니다.')
         return redirect('athlete-verification')
         
+    sports = Sport.objects.order_by('pk')
     return render(request, 'accounts/athlete_verification.html', {
         'form': form,
-        'verification': item
+        'verification': item,
+        'sports': sports,
+        'sport_names': list(sports.values_list('name', flat=True)),
     })
 
 

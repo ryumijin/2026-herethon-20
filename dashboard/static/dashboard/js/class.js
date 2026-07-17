@@ -1,6 +1,78 @@
 (function () {
   "use strict";
 
+  // 클래스 개설/수정 폼의 상세정보·커리큘럼 입력창: 수동 리사이즈 대신 입력한 내용만큼 자동으로 높이 조절
+  function autoGrowTextarea(el) {
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  }
+  var AUTOGROW_SELECTOR = "#id_description, .curriculum-desc-input, #id_career_description";
+  document.querySelectorAll(AUTOGROW_SELECTOR).forEach(autoGrowTextarea);
+  document.addEventListener("input", function (e) {
+    if (e.target.matches && e.target.matches(AUTOGROW_SELECTOR)) {
+      autoGrowTextarea(e.target);
+    }
+  });
+
+  // 클래스 개설/수정 폼: 대표 이미지 선택 시 바로 미리보기
+  (function () {
+    var input = document.getElementById("coverImageInput");
+    var preview = document.getElementById("coverImagePreviewImg");
+    var icon = document.getElementById("coverImageIcon");
+    var title = document.getElementById("coverImageTitle");
+    var hint = document.getElementById("coverImageHint");
+    if (!input || !preview) return;
+
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+      if (icon) icon.style.display = "none";
+      if (hint) hint.style.display = "none";
+      if (title) title.textContent = "이미지 변경";
+    });
+  })();
+
+  // 회원가입: 활동 지역 선택 바텀시트 열기/닫기 + 검색 + 선택
+  (function () {
+    var trigger = document.getElementById("signupRegionTrigger");
+    var sheet = document.getElementById("signupRegionSheet");
+    var scrim = document.getElementById("signupRegionScrim");
+    var searchInput = document.getElementById("signupRegionSearchInput");
+    var regionInput = document.getElementById("id_region");
+    if (!trigger || !sheet) return;
+
+    function openSheet() {
+      sheet.style.display = "flex";
+      if (scrim) scrim.style.display = "block";
+    }
+    function closeSheet() {
+      sheet.style.display = "none";
+      if (scrim) scrim.style.display = "none";
+    }
+
+    trigger.addEventListener("click", openSheet);
+    if (scrim) scrim.addEventListener("click", closeSheet);
+
+    document.querySelectorAll("#signupRegionResultList .venue-result-item").forEach(function (item) {
+      item.addEventListener("click", function () {
+        if (regionInput) regionInput.value = item.dataset.name;
+        closeSheet();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        var q = searchInput.value.trim();
+        document.querySelectorAll("#signupRegionResultList .venue-result-item").forEach(function (item) {
+          var match = !q || item.dataset.name.indexOf(q) !== -1;
+          item.style.display = match ? "block" : "none";
+        });
+      });
+    }
+  })();
+
   // 글자수 카운터 (실제 input/textarea의 maxlength 기준으로 실시간 반영)
   document.querySelectorAll(".char-count[data-count-for]").forEach(function (counter) {
     var input = document.getElementById(counter.dataset.countFor);
@@ -42,12 +114,83 @@
     });
   }
 
-  // 필터 칩 선택 토글 (종목 / 지역 / 일정 / 난이도)
-  document.querySelectorAll(".filter-chip").forEach(function (chip) {
+  // 필터 칩 선택 토글 - 클래스 목록의 종목/지역/일정/난이도 필터 트리거(버튼)만 해당하며,
+  // 바텀시트 안의 옵션 링크(<a class="filter-chip">)는 실제 이동이므로 건드리지 않는다.
+  document.querySelectorAll("button.filter-chip").forEach(function (chip) {
+    if (["sportFilterTrigger", "regionFilterTrigger", "scheduleFilterTrigger", "levelFilterTrigger", "sportCustomToggle"].indexOf(chip.id) !== -1) {
+      return;
+    }
     chip.addEventListener("click", function () {
       chip.classList.toggle("is-active");
     });
   });
+
+  // 종목 필터의 "기타(직접입력)" 칩 -> 종목명 입력 폼 펼치기/접기
+  (function () {
+    var toggle = document.getElementById("sportCustomToggle");
+    var form = document.getElementById("sportCustomForm");
+    if (!toggle || !form) return;
+    toggle.addEventListener("click", function () {
+      var isHidden = form.style.display === "none";
+      form.style.display = isHidden ? "flex" : "none";
+      if (isHidden) {
+        var input = form.querySelector('input[type="text"]');
+        if (input) input.focus();
+      }
+    });
+  })();
+
+  // 클래스 목록: 종목/지역/일정/난이도 필터 바텀시트 열기/닫기(공용 스크림) + 지역 검색
+  (function () {
+    var scrim = document.getElementById("filterSheetScrim");
+    var sheets = {
+      sport: document.getElementById("sportSheet"),
+      region: document.getElementById("regionSheet"),
+      schedule: document.getElementById("scheduleSheet"),
+      level: document.getElementById("levelSheet"),
+    };
+    var triggers = {
+      sport: document.getElementById("sportFilterTrigger"),
+      region: document.getElementById("regionFilterTrigger"),
+      schedule: document.getElementById("scheduleFilterTrigger"),
+      level: document.getElementById("levelFilterTrigger"),
+    };
+    if (!scrim) return;
+
+    function closeAllSheets() {
+      Object.keys(sheets).forEach(function (key) {
+        if (sheets[key]) sheets[key].style.display = "none";
+      });
+      scrim.style.display = "none";
+    }
+    function openSheet(key) {
+      closeAllSheets();
+      if (sheets[key]) {
+        sheets[key].style.display = "flex";
+        scrim.style.display = "block";
+      }
+    }
+
+    Object.keys(triggers).forEach(function (key) {
+      if (triggers[key]) {
+        triggers[key].addEventListener("click", function () {
+          openSheet(key);
+        });
+      }
+    });
+    scrim.addEventListener("click", closeAllSheets);
+
+    var regionSearchInput = document.getElementById("regionSheetSearchInput");
+    if (regionSearchInput) {
+      regionSearchInput.addEventListener("input", function () {
+        var q = regionSearchInput.value.trim();
+        document.querySelectorAll("#regionResultList .venue-result-item").forEach(function (item) {
+          var match = !q || item.dataset.name.indexOf(q) !== -1;
+          item.style.display = match ? "block" : "none";
+        });
+      });
+    }
+  })();
 
   // 섹션 헤더 클릭 → 전체 목록으로 이동
   document.querySelectorAll(".section-header[data-href]").forEach(function (header) {
@@ -188,10 +331,11 @@
     if (savedCount) sessionCountInput.value = savedCount;
   }
 
-  // 모집 인원 스테퍼
+  // 모집 인원 스테퍼 (클래스 개설 폼의 모집인원 버튼은 별도의 전용 핸들러가 처리하므로 여기서 제외 - 안 그러면 두 핸들러가 겹쳐서 줄이기를 눌러도 +1/-1이 상쇄돼 버린다)
   document.querySelectorAll(".stepper").forEach(function (stepper) {
     var valueEl = stepper.querySelector(".stepper-value");
     stepper.querySelectorAll(".stepper-btn").forEach(function (btn) {
+      if (btn.id === "capacityMinusBtn" || btn.id === "capacityPlusBtn") return;
       btn.addEventListener("click", function () {
         var current = parseInt(valueEl.textContent, 10) || 0;
         var next = current + (btn.dataset.step === "minus" ? -1 : 1);

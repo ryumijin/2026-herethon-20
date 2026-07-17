@@ -13,7 +13,7 @@
 
 {% block content %}
 <div class="detail-hero"
-     style="{% with photo=class_obj.images.first %}{% if photo %}background-image: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.05) 25%, rgba(0,0,0,0.1) 55%, rgba(0,0,0,0.82) 100%), url('{{ photo.image_url }}'); background-size:cover; background-position:center;{% endif %}{% endwith %}">
+     style="{% with photo=class_obj.images.first %}{% if photo %}background-image: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.05) 25%, rgba(0,0,0,0.1) 55%, rgba(0,0,0,0.82) 100%), url('{{ photo.display_url }}'); background-size:cover; background-position:center;{% endif %}{% endwith %}">
   <span class="preview-badge">미리보기 중</span>
   <div class="detail-hero-info">
     <div class="tag-row">

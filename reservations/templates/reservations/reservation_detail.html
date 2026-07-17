@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}예약 상세{% endblock %}
 {% block header %}
-{% url 'reservation-list' as back_url %}
+{% url 'class-detail' reservation.class_obj.pk as back_url %}
 {% include 'components/simple_header.html' with title="예약 상세" back_url=back_url %}
 {% endblock %}
 {% block content %}

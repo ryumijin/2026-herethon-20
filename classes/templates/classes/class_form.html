@@ -59,13 +59,26 @@
 
 <!-- 2단계: 클래스 정보 작성 (실제 제출 폼) -->
 <div class="form-content" id="classFormStep" style="{% if not form.errors and not is_edit %}display:none;{% endif %}">
-  <form method="post" id="classForm" novalidate action="{% if is_edit %}?edit={{ edit_pk }}{% endif %}">
+  <form method="post" id="classForm" novalidate enctype="multipart/form-data" action="{% if is_edit %}?edit={{ edit_pk }}{% endif %}">
     {% csrf_token %}
     <input type="hidden" name="{{ form.status.html_name }}" value="{{ form.status.value|default:'DRAFT' }}" />
 
     <!-- 2-1: 기본 정보 + 상세 정보 -->
     <div id="classBasicStep" style="{% if form.price.errors or form.location.errors or form.capacity.errors %}display:none;{% endif %}">
       <h2 class="form-section-title">기본 정보</h2>
+
+      <div class="form-field">
+        <div class="form-field-label">대표 이미지</div>
+        <label class="upload-box" for="coverImageInput" id="coverImageBox">
+          <img id="coverImagePreviewImg" src="{{ cover_image_url|default:'' }}" alt="" style="{% if not cover_image_url %}display:none;{% endif %} position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:12px;" />
+          <span class="upload-icon-circle" id="coverImageIcon" style="{% if cover_image_url %}display:none;{% endif %}">
+            <img src="{% static 'dashboard/icons/icon=upload.png' %}" alt="" />
+          </span>
+          <span class="upload-title" id="coverImageTitle">{% if cover_image_url %}이미지 변경{% else %}이미지 등록{% endif %}</span>
+          <span class="upload-hint" id="coverImageHint" style="{% if cover_image_url %}display:none;{% endif %}">수업을 이해할 수 있는 대표 사진을 추가해 주세요.</span>
+        </label>
+        <input type="file" name="cover_image" id="coverImageInput" accept="image/*" style="display:none;" />
+      </div>
 
       <div class="form-field">
         <label class="form-field-label" for="{{ form.sport.id_for_label }}">종목</label>
@@ -111,7 +124,6 @@
       </div>
 
       <div class="form-field">
-        <label class="form-field-label" for="{{ form.target.id_for_label }}">참여 대상</label>
         {{ form.target }}
         {% if form.target.errors %}<p class="field-error">{{ form.target.errors|join:', ' }}</p>{% endif %}
       </div>
@@ -195,11 +207,9 @@
 
       <div class="form-field">
         <div class="form-field-label">주소</div>
-        <div class="location-search-box"{% if form.location.errors %} style="border-color:var(--accent);"{% endif %}>
-          <button type="button" id="locationSearchTrigger" aria-label="주소 검색" style="border:none; background:none; padding:0; display:flex; align-items:center; flex:none;">
-            <img class="icon" src="{% static 'dashboard/icons/icon=search.png' %}" alt="" />
-          </button>
-          <input type="text" id="locationMainInput" placeholder="주소를 입력하거나 검색해 주세요." style="flex:1; border:none; outline:none; background:none; font:inherit; color:inherit;" />
+        <div class="location-search-box" id="locationSearchTrigger" role="button" tabindex="0" aria-label="주소 선택" style="cursor:pointer;{% if form.location.errors %} border-color:var(--accent);{% endif %}">
+          <input type="text" id="locationMainInput" placeholder="주소를 선택해주세요." readonly style="flex:1; border:none; outline:none; background:none; font:inherit; color:inherit; cursor:pointer;" />
+          <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" style="flex:none;" />
         </div>
         <input class="text-input address-detail-input" type="text" id="locationDetailInput" placeholder="상세 주소 (선택)" />
         <div style="display:none;">{{ form.location }}</div>
@@ -242,31 +252,17 @@
 
   <div class="address-search-bar">
     <img src="{% static 'dashboard/icons/icon=search.png' %}" alt="" />
-    <input type="text" id="addressSheetSearchInput" placeholder="장소를 검색해 보세요." />
+    <input type="text" id="addressSheetSearchInput" placeholder="지역을 검색해 보세요." />
   </div>
-  <p class="address-warning">*제휴 장소가 아닌 곳은 예약 가능 여부와 대관료를 직접 확인해야 해요.</p>
 
   <div class="address-result-list" id="addressResultList">
-    <button type="button" class="venue-result-item" data-name="여의도 한강공원 수영장" data-address="서울 영등포구 여의도동 82-3">
-      <div class="result-title-row">
-        <span class="result-title">여의도 한강공원 수영장</span>
-        <span class="badge-partner">제휴</span>
-      </div>
-      <div class="result-addr">서울 영등포구 여의도동 82-3</div>
-    </button>
-    <button type="button" class="venue-result-item" data-name="서대문문화체육회관 수영장" data-address="서울 서대문구 백련사길 39">
-      <div class="result-title-row">
-        <span class="result-title">서대문문화체육회관 수영장</span>
-      </div>
-      <div class="result-addr">서울 서대문구 백련사길 39</div>
-    </button>
-    <button type="button" class="venue-result-item" data-name="마포아트센터 수영장" data-address="서울 마포구 대흥로 20길 8">
-      <div class="result-title-row">
-        <span class="result-title">마포아트센터 수영장</span>
-        <span class="badge-partner">제휴</span>
-      </div>
-      <div class="result-addr">서울 마포구 대흥로 20길 8</div>
-    </button>
+    {% for city in region_choices %}
+      <button type="button" class="venue-result-item" data-name="{{ city }}" data-address="{{ city }}">
+        <div class="result-title-row">
+          <span class="result-title">{{ city }}</span>
+        </div>
+      </button>
+    {% endfor %}
   </div>
 </div>
 {% endblock %}

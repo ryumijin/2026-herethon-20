@@ -60,7 +60,8 @@ def reservations(request):
                 
     qs = Reservation.objects.select_related('user', 'class_obj', 'schedule')
     if not request.user.is_staff:
-        qs = qs.filter(user=request.user)
+        # 내 예약 목록에서는 취소한 예약은 보이지 않는다
+        qs = qs.filter(user=request.user).exclude(status=Reservation.Status.CANCELED)
     return render(request, 'reservations/reservation_list.html', {'reservations': qs, 'form': form})
 
 

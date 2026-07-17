@@ -117,12 +117,18 @@
           <div class="price-per">회당 <strong>{{ class_obj.price }}원</strong></div>
           <div class="price-total">{{ weeks }}주 과정 · 총 {{ weeks }}회 {{ class_obj.price|mul:weeks }}원</div>
         </div>
-        {% if schedule and user.is_authenticated and class_obj.status == 'OPEN' and schedule.current_participants < schedule.max_participants and user != class_obj.host %}
-          <form method="post" action="{% url 'reservation-list' %}" style="display:contents;">
-            {% csrf_token %}
-            <input type="hidden" name="schedule_id" value="{{ schedule.pk }}" />
-            <button type="submit" class="apply-btn">신청하기</button>
-          </form>
+        {% if schedule and user.is_authenticated and class_obj.status == 'OPEN' and user != class_obj.host %}
+          {% if is_reserved %}
+            <button type="button" class="apply-btn" disabled>신청된 클래스</button>
+          {% elif schedule.current_participants >= schedule.max_participants %}
+            <button type="button" class="apply-btn" disabled>신청마감</button>
+          {% else %}
+            <form method="post" action="{% url 'reservation-list' %}" style="display:contents;">
+              {% csrf_token %}
+              <input type="hidden" name="schedule_id" value="{{ schedule.pk }}" />
+              <button type="submit" class="apply-btn">신청하기</button>
+            </form>
+          {% endif %}
         {% else %}
           <button type="button" class="apply-btn" disabled>신청하기</button>
         {% endif %}

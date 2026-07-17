@@ -4,11 +4,29 @@ from django.db import IntegrityError
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_http_methods
 
-from reservations.models import Attendance
+from reservations.models import Attendance, Reservation
 from .forms import ClassForm, ClassImageForm, ClassScheduleForm, NoticeForm, ReviewForm, SportForm
 from .models import Class, ClassImage, ClassSchedule, Notice, Review, SavedClass, Sport
+
+# 클래스 목록 "지역" 필터 바텀시트에 쓰이는 지역 선택지
+REGION_CHOICES = [
+    "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
+    "수원", "성남", "의정부", "안양", "부천", "광명", "평택", "동두천", "안산", "고양",
+    "과천", "구리", "남양주", "오산", "시흥", "군포", "의왕", "하남", "용인", "파주",
+    "이천", "김포", "화성", "광주", "양주", "포천", "여주",
+    "춘천", "원주", "강릉", "동해", "태백", "속초", "삼척",
+    "청주", "충주", "제천",
+    "천안", "공주", "보령", "아산", "서산", "논산", "계룡", "당진",
+    "전주", "군산", "익산", "정읍", "남원", "김제",
+    "목포", "여수", "순천", "나주", "광양",
+    "포항", "경주", "김천", "안동", "구미", "영주", "영천", "상주", "문경", "경산",
+    "창원", "진주", "통영", "사천", "김해", "밀양", "거제", "양산",
+    "제주", "서귀포",
+]
 
 
 def _host_allowed(user, obj):
@@ -20,6 +38,69 @@ def _forbidden(request, text='권한이 없습니다.'):
     messages.error(request, text)
     # [팀 규칙 반영] 하이픈 스타일로 목록 리다이렉트
     return redirect('class-list')
+
+
+def home(request):
+    """
+    홈 화면: 로그인하지 않았다면 기존처럼 클래스 목록으로 보내고,
+    로그인한 사용자에게는 다가오는 수업(코치면 출석 체크 버튼 포함)과
+    잔여석이 얼마 남지 않은 클래스를 보여준다.
+    """
+    if not request.user.is_authenticated:
+        return redirect('class-list')
+
+    user = request.user
+    now = timezone.now()
+
+    next_class_obj = None
+    next_schedule = None
+    is_host_view = False
+
+    hosted_schedule = ClassSchedule.objects.filter(
+        class_obj__host=user, start_time__gte=now
+    ).select_related('class_obj').order_by('start_time').first()
+
+    if hosted_schedule:
+        next_class_obj = hosted_schedule.class_obj
+        next_schedule = hosted_schedule
+        is_host_view = True
+    else:
+        reservation = Reservation.objects.filter(
+            user=user,
+            status=Reservation.Status.CONFIRMED,
+            schedule__start_time__gte=now,
+        ).select_related('class_obj', 'schedule').order_by('schedule__start_time').first()
+        if reservation:
+            next_class_obj = reservation.class_obj
+            next_schedule = reservation.schedule
+
+    # 다가오는 수업이 "오늘"인지(한국 시간 기준) 아니면 그냥 예정된 미래 수업인지 구분
+    next_class_is_today = False
+    if next_schedule:
+        next_class_is_today = timezone.localtime(next_schedule.start_time).date() == timezone.localdate()
+
+    # 다가오는 수업이 하나도 없는데 선수 인증까지 마친 사용자에게는 첫 클래스 개설을 유도한다
+    show_create_prompt = not next_class_obj and user.is_verified_athlete
+
+    # 잔여석이 적은 순으로 정렬 (마감된 클래스는 제외)
+    scored = []
+    for c in Class.objects.select_related('host', 'sport').prefetch_related('images', 'schedules').filter(status=Class.Status.OPEN):
+        schedule = c.schedules.first()
+        if schedule:
+            remaining = schedule.max_participants - schedule.current_participants
+            if remaining > 0:
+                scored.append((remaining, c))
+    scored.sort(key=lambda pair: pair[0])
+    low_seat_classes = [c for _, c in scored[:10]]
+
+    return render(request, 'classes/home.html', {
+        'next_class_obj': next_class_obj,
+        'next_schedule': next_schedule,
+        'is_host_view': is_host_view,
+        'next_class_is_today': next_class_is_today,
+        'show_create_prompt': show_create_prompt,
+        'low_seat_classes': low_seat_classes,
+    })
 
 
 # ==========================================
@@ -102,6 +183,13 @@ def classes(request):
                 obj.status = Class.Status.DRAFT
             obj.save()
 
+            # 대표 이미지가 첨부됐으면 0번 순서 이미지로 등록(수정 시에는 기존 대표 이미지를 교체)
+            cover_image = request.FILES.get('cover_image')
+            if cover_image:
+                ClassImage.objects.update_or_create(
+                    class_obj=obj, order=0, defaults={'image': cover_image}
+                )
+
             if instance is None:
                 messages.success(request, '클래스가 임시 저장되었습니다! 미리보기에서 최종 게시를 해주세요.')
             else:
@@ -114,15 +202,19 @@ def classes(request):
 
         return render(request, 'classes/class_form.html', {
             'form': form, 'is_edit': instance is not None, 'edit_pk': edit_pk,
+            'region_choices': REGION_CHOICES,
+            'cover_image_url': instance.images.first().display_url if instance and instance.images.first() else None,
         })
 
     if edit_pk:
         return render(request, 'classes/class_form.html', {
             'form': ClassForm(instance=instance), 'is_edit': True, 'edit_pk': edit_pk,
+            'region_choices': REGION_CHOICES,
+            'cover_image_url': instance.images.first().display_url if instance.images.first() else None,
         })
 
     if request.GET.get('create') == '1' and request.user.is_authenticated:
-        return render(request, 'classes/class_form.html', {'form': ClassForm()})
+        return render(request, 'classes/class_form.html', {'form': ClassForm(), 'region_choices': REGION_CHOICES})
 
     # --- GET: 목록 조회 파트 ---
     # 메인 목록에는 오직 공개된('OPEN') 클래스만 노출
@@ -131,18 +223,40 @@ def classes(request):
     for key in ('sport', 'level', 'status'):
         if request.GET.get(key):
             qs = qs.filter(**{key: request.GET[key]})
-            
+
+    # 종목 필터의 "기타(직접입력)" - 등록된 종목 목록에 없는 이름으로도 검색할 수 있게
+    sport_name = request.GET.get('sport_name')
+    if sport_name:
+        qs = qs.filter(sport__name__icontains=sport_name)
+
     q = request.GET.get('q') or request.GET.get('search')
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(description__icontains=q) | Q(location__icontains=q) | Q(sport__name__icontains=q))
         
     if request.GET.get('region'):
         qs = qs.filter(location__icontains=request.GET['region'])
-        
+
+    start_after = request.GET.get('start_after')
+    if start_after:
+        parsed_date = parse_date(start_after)
+        if parsed_date:
+            qs = qs.filter(schedules__start_time__date__gte=parsed_date).distinct()
+
     ordering = request.GET.get('ordering', '-created_at')
     qs = qs.order_by(ordering if ordering.lstrip('-') in ('created_at', 'price', 'capacity') else '-created_at')
-    
-    return render(request, 'classes/class_list.html', {'classes': qs})
+
+    selected_sport = None
+    if request.GET.get('sport'):
+        selected_sport = Sport.objects.filter(pk=request.GET['sport']).first()
+
+    return render(request, 'classes/class_list.html', {
+        'classes': qs,
+        'region_choices': REGION_CHOICES,
+        'sports_all': Sport.objects.order_by('pk'),
+        'selected_sport': selected_sport,
+        'sport_name': sport_name,
+        'level_choices': ['입문', '중급', '고급'],
+    })
 
 
 @require_http_methods(['GET', 'POST'])
@@ -151,9 +265,13 @@ def class_detail(request, pk):
     
     # 현재 로그인 유저의 북마크(찜) 여부를 체크해서 템플릿에 전달
     is_bookmarked = False
+    is_reserved = False
     if request.user.is_authenticated:
         is_bookmarked = SavedClass.objects.filter(user=request.user, class_obj=obj).exists()
-        
+        schedule = obj.schedules.first()
+        if schedule:
+            is_reserved = Reservation.objects.filter(user=request.user, schedule=schedule).exclude(status=Reservation.Status.CANCELED).exists()
+
     editing = request.GET.get('edit') == '1'
     if request.method == 'POST':
         if not _host_allowed(request.user, obj):
@@ -169,10 +287,11 @@ def class_detail(request, pk):
         form = ClassForm(instance=obj)
         
     return render(request, 'classes/class_detail.html', {
-        'class_obj': obj, 
-        'form': form, 
+        'class_obj': obj,
+        'form': form,
         'editing': editing,
-        'is_bookmarked': is_bookmarked
+        'is_bookmarked': is_bookmarked,
+        'is_reserved': is_reserved,
     })
 
 
