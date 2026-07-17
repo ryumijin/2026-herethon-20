@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.contrib.auth import login as auth_login, logout as auth_logout  # 이름 충돌 방지 임포트
 from django.contrib.auth.forms import AuthenticationForm  # 로그인
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from .forms import AthleteVerificationForm, ProfileForm, SignupForm
@@ -76,6 +77,25 @@ def athlete_verification(request):
         return redirect('athlete-verification')
         
     return render(request, 'accounts/athlete_verification.html', {
-        'form': form, 
+        'form': form,
         'verification': item
     })
+
+
+@login_required
+@require_http_methods(['POST'])
+def athlete_verification_approve(request):
+    """
+    검토 중 화면에서 5초 뒤 자동으로 인증 완료 처리한다 (데모용 자동 승인).
+    """
+    item = get_object_or_404(
+        AthleteVerification, user=request.user, status=AthleteVerification.Status.PENDING
+    )
+    item.status = AthleteVerification.Status.APPROVED
+    item.reviewed_at = timezone.now()
+    item.save(update_fields=['status', 'reviewed_at'])
+
+    request.user.is_verified_athlete = True
+    request.user.save(update_fields=['is_verified_athlete'])
+
+    return redirect('athlete-verification')

@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
@@ -40,6 +41,20 @@ def sports(request):
             messages.success(request, '종목을 등록했습니다.')
             return redirect('sport-list')
     return render(request, 'classes/sport_list.html', {'sports': qs, 'form': form})
+
+
+@login_required
+@require_http_methods(['POST'])
+def sport_quick_create(request):
+    """
+    클래스 개설 마법사의 "기타(직접 입력)" 종목 선택용: 로그인한 사용자 누구나
+    새 종목명을 입력하면 있으면 재사용하고 없으면 즉시 만들어 pk를 돌려준다.
+    """
+    name = (request.POST.get('name') or '').strip()
+    if not name:
+        return JsonResponse({'error': '종목명을 입력해 주세요.'}, status=400)
+    sport, _ = Sport.objects.get_or_create(name=name)
+    return JsonResponse({'id': sport.pk, 'name': sport.name})
 
 
 @require_http_methods(['GET', 'POST'])

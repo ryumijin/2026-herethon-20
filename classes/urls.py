@@ -3,7 +3,8 @@ from . import views
 
 urlpatterns = [
     # 1. 종목(Sport) 관련
-    path('sports/', views.sports, name='sport-list'), 
+    path('sports/', views.sports, name='sport-list'),
+    path('sports/quick-create/', views.sport_quick_create, name='sport-quick-create'),
     path('sports/<int:pk>/', views.sport_detail, name='sport-detail'),
     
     # 2. 클래스(Class) 관련 핵심 기능

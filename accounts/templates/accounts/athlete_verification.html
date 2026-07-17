@@ -150,7 +150,7 @@
 
     <div class="status-highlight-box">
       클래스를 개설하기 전에 참여자에게 보여줄 선수 경력과 코치 소개를 확인해 주세요.
-      <a class="status-link-btn" href="{% url 'me' %}#profile-edit-form">선수 프로필 수정하기 &gt;</a>
+      <a class="status-link-btn" href="{% url 'me' %}?next=athlete-verification#profile-edit-form">선수 프로필 수정하기 &gt;</a>
     </div>
   </div>
 
@@ -189,5 +189,25 @@
   <div class="status-footer">
     <a class="verify-start-btn" href="{% url 'me' %}">마이페이지로</a>
   </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if verification.status == 'PENDING' %}
+<script>
+  (function () {
+    setTimeout(function () {
+      var body = new URLSearchParams();
+      body.set("csrfmiddlewaretoken", "{{ csrf_token }}");
+      fetch("{% url 'athlete-verification-approve' %}", {
+        method: "POST",
+        body: body,
+        credentials: "same-origin",
+      }).then(function () {
+        window.location.reload();
+      });
+    }, 5000);
+  })();
+</script>
 {% endif %}
 {% endblock %}

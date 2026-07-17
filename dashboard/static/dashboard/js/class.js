@@ -346,6 +346,14 @@
           c.classList.remove("is-selected");
         });
         chip.classList.add("is-selected");
+
+        // 종목 칩 중 "기타(직접 입력)"을 고르면 텍스트 입력창을 보여주고, 아니면 숨긴다
+        if (row.id === "intentSportChips") {
+          var customInput = document.getElementById("intentSportCustomInput");
+          if (customInput) {
+            customInput.style.display = chip.dataset.custom === "true" ? "block" : "none";
+          }
+        }
       });
     });
   });
@@ -353,16 +361,11 @@
   // 수업 방향 정하기 → 클래스 정보 작성 폼으로 답변 반영 (실제 폼, 같은 페이지 내 전환)
   var classIntentSubmitBtn = document.getElementById("classIntentSubmitBtn");
   if (classIntentSubmitBtn) {
-    classIntentSubmitBtn.addEventListener("click", function () {
-      var sportChip = document.querySelector("#intentSportChips .choice-chip.is-selected");
+    function proceedToStep2() {
       var strengthChip = document.querySelector("#intentStrengthChips .choice-chip.is-selected");
       var levelRadio = document.querySelector('#intentLevelRadios input[name="intent-level"]:checked');
       var goalInput = document.getElementById("intentGoalInput");
 
-      if (sportChip) {
-        var sportSelect = document.getElementById("id_sport");
-        if (sportSelect) sportSelect.value = sportChip.dataset.value;
-      }
       if (levelRadio) {
         var levelInput = document.querySelector('input[name="level"][value="' + levelRadio.value + '"]');
         if (levelInput) levelInput.checked = true;
@@ -385,6 +388,80 @@
       var progressFill = document.getElementById("classFormProgressFill");
       if (progressFill) progressFill.style.width = "100%";
       window.scrollTo(0, 0);
+    }
+
+    function showIntentSportError(message) {
+      var errorEl = document.getElementById("intentSportError");
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.style.display = "block";
+      }
+    }
+
+    classIntentSubmitBtn.addEventListener("click", function () {
+      var errorEl = document.getElementById("intentSportError");
+      if (errorEl) errorEl.style.display = "none";
+
+      var sportChip = document.querySelector("#intentSportChips .choice-chip.is-selected");
+      if (!sportChip) {
+        showIntentSportError("종목을 선택해 주세요.");
+        return;
+      }
+
+      var sportSelect = document.getElementById("id_sport");
+
+      if (sportChip.dataset.custom === "true") {
+        var customInput = document.getElementById("intentSportCustomInput");
+        var customName = customInput ? customInput.value.trim() : "";
+        if (!customName) {
+          showIntentSportError("종목명을 입력해 주세요.");
+          if (customInput) customInput.focus();
+          return;
+        }
+
+        var csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        var body = new URLSearchParams();
+        body.set("name", customName);
+        if (csrfInput) body.set("csrfmiddlewaretoken", csrfInput.value);
+
+        classIntentSubmitBtn.disabled = true;
+        fetch("/classes/sports/quick-create/", {
+          method: "POST",
+          body: body,
+          credentials: "same-origin",
+        })
+          .then(function (res) {
+            return res.json().then(function (data) {
+              return { ok: res.ok, data: data };
+            });
+          })
+          .then(function (result) {
+            classIntentSubmitBtn.disabled = false;
+            if (!result.ok) {
+              showIntentSportError(result.data.error || "종목을 등록하지 못했습니다.");
+              return;
+            }
+            if (sportSelect) {
+              var option = sportSelect.querySelector('option[value="' + result.data.id + '"]');
+              if (!option) {
+                option = document.createElement("option");
+                option.value = result.data.id;
+                option.textContent = result.data.name;
+                sportSelect.appendChild(option);
+              }
+              sportSelect.value = result.data.id;
+            }
+            proceedToStep2();
+          })
+          .catch(function () {
+            classIntentSubmitBtn.disabled = false;
+            showIntentSportError("종목을 등록하지 못했습니다. 다시 시도해 주세요.");
+          });
+        return;
+      }
+
+      if (sportSelect) sportSelect.value = sportChip.dataset.value;
+      proceedToStep2();
     });
   }
 
@@ -781,6 +858,23 @@
   if (profileEditCloseBtn) {
     profileEditCloseBtn.addEventListener("click", function () {
       var overlay = document.getElementById("profile-edit-form");
+      if (overlay) overlay.classList.remove("is-open");
+    });
+  }
+
+  // 코치 프로필 전체 보기 버튼 -> 코치 프로필 페이지(오버레이) 열기
+  document.querySelectorAll(".coach-profile-link").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var overlay = document.getElementById("coach-profile-overlay");
+      if (overlay) overlay.classList.add("is-open");
+    });
+  });
+
+  // 코치 프로필 페이지 닫기(뒤로가기)
+  var coachProfileCloseBtn = document.getElementById("coachProfileCloseBtn");
+  if (coachProfileCloseBtn) {
+    coachProfileCloseBtn.addEventListener("click", function () {
+      var overlay = document.getElementById("coach-profile-overlay");
       if (overlay) overlay.classList.remove("is-open");
     });
   }

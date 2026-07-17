@@ -21,9 +21,13 @@
     <div class="question-label">어떤 종목의 수업인가요?</div>
     <div class="choice-chip-row" id="intentSportChips">
       {% for sport in form.sport.field.queryset %}
-        <button class="choice-chip{% if forloop.first %} is-selected{% endif %}" data-value="{{ sport.pk }}" type="button">{{ sport.name }}</button>
+        <button class="choice-chip" data-value="{{ sport.pk }}" type="button">{{ sport.name }}</button>
       {% endfor %}
+      <button class="choice-chip" data-value="" data-custom="true" type="button">기타(직접 입력)</button>
     </div>
+    <input class="text-input" type="text" id="intentSportCustomInput" placeholder="종목명을 입력해 주세요." style="display:none; margin-top:10px;" />
+    <p class="field-error" id="intentSportError" style="display:none;"></p>
+    {% if form.sport.errors %}<p class="field-error">{{ form.sport.errors|join:', ' }}</p>{% endif %}
   </div>
 
   <div class="question-block">

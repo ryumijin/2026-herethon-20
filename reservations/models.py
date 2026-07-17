@@ -32,8 +32,12 @@ class Reservation(models.Model):
     class Meta:
         ordering = ['-reserved_at']
         constraints = [
+            # 취소된 예약은 제외하고, 활성 상태(대기/확정) 예약만 사용자·일정별로 유일해야 한다.
+            # (취소 후 재예약 시 새 Reservation 행을 만들기 때문에 CANCELED 행은 여러 개 남을 수 있다.)
             models.UniqueConstraint(
-                fields=['user', 'schedule'], name='unique_user_schedule_reservation'
+                fields=['user', 'schedule'],
+                condition=~models.Q(status='CANCELED'),
+                name='unique_active_user_schedule_reservation',
             )
         ]
 
