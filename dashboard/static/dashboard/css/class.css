@@ -800,6 +800,7 @@ body {
 }
 
 .upload-box {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -811,6 +812,13 @@ body {
   border-radius: 14px;
   background: rgba(255, 90, 54, 0.06);
   cursor: pointer;
+  overflow: hidden;
+}
+.upload-box .upload-icon-circle,
+.upload-box .upload-title,
+.upload-box .upload-hint {
+  position: relative;
+  z-index: 1;
 }
 .upload-box .upload-icon-circle {
   width: 40px;
@@ -2638,4 +2646,9 @@ body {
   min-height: 40px;
   padding-top: 2px;
   align-self: flex-start;
+}
+/* 주요 경력: 수동 리사이즈 대신 입력한 만큼 자동으로 높이 조절 (class.js autoGrowTextarea) */
+#id_career_description {
+  resize: none;
+  overflow: hidden;
 }

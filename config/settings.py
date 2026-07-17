@@ -120,3 +120,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# 사용자 업로드 파일(클래스 대표 이미지, 선수 인증 증빙 자료 등)
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'

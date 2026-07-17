@@ -15,7 +15,7 @@ class ClassForm(forms.ModelForm):
         exclude = ('host', 'created_at', 'updated_at')
         widgets = {
             'description': forms.Textarea(attrs={'class': 'textarea-input', 'rows': 4}),
-            'target': forms.TextInput(attrs={'placeholder': '예) 테니스를 처음 배우는 성인 누구나'}),
+            'target': forms.TextInput(attrs={'placeholder': '상세한 참여 조건을 적어주세요. (선택)'}),
         }
 
 

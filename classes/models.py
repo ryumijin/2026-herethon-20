@@ -30,7 +30,7 @@ class Class(models.Model):
     description = models.TextField('소개')
     curriculum = models.TextField('커리큘럼')
     level = models.CharField('난이도', max_length=50)
-    target = models.CharField('참여 대상', max_length=200)
+    target = models.CharField('참여 대상', max_length=200, blank=True, default='')
     price = models.PositiveIntegerField('가격')
     location = models.CharField('장소', max_length=255)
     capacity = models.PositiveIntegerField(
@@ -56,7 +56,8 @@ class ClassImage(models.Model):
         related_name='images',
         db_column='class_id',
     )
-    image_url = models.URLField('이미지 URL', max_length=500)
+    image_url = models.URLField('이미지 URL', max_length=500, blank=True, default='')
+    image = models.ImageField('업로드한 이미지', upload_to='class_images/', blank=True, null=True)
     order = models.PositiveIntegerField('노출 순서', default=0)
 
     class Meta:
@@ -66,6 +67,13 @@ class ClassImage(models.Model):
                 fields=['class_obj', 'order'], name='unique_class_image_order'
             )
         ]
+
+    @property
+    def display_url(self):
+        """직접 업로드한 이미지가 있으면 그걸, 없으면 기존 image_url을 사용한다."""
+        if self.image:
+            return self.image.url
+        return self.image_url
 
 
 class ClassSchedule(models.Model):

@@ -183,6 +183,13 @@ def classes(request):
                 obj.status = Class.Status.DRAFT
             obj.save()
 
+            # 대표 이미지가 첨부됐으면 0번 순서 이미지로 등록(수정 시에는 기존 대표 이미지를 교체)
+            cover_image = request.FILES.get('cover_image')
+            if cover_image:
+                ClassImage.objects.update_or_create(
+                    class_obj=obj, order=0, defaults={'image': cover_image}
+                )
+
             if instance is None:
                 messages.success(request, '클래스가 임시 저장되었습니다! 미리보기에서 최종 게시를 해주세요.')
             else:
@@ -196,12 +203,14 @@ def classes(request):
         return render(request, 'classes/class_form.html', {
             'form': form, 'is_edit': instance is not None, 'edit_pk': edit_pk,
             'region_choices': REGION_CHOICES,
+            'cover_image_url': instance.images.first().display_url if instance and instance.images.first() else None,
         })
 
     if edit_pk:
         return render(request, 'classes/class_form.html', {
             'form': ClassForm(instance=instance), 'is_edit': True, 'edit_pk': edit_pk,
             'region_choices': REGION_CHOICES,
+            'cover_image_url': instance.images.first().display_url if instance.images.first() else None,
         })
 
     if request.GET.get('create') == '1' and request.user.is_authenticated:
@@ -214,7 +223,12 @@ def classes(request):
     for key in ('sport', 'level', 'status'):
         if request.GET.get(key):
             qs = qs.filter(**{key: request.GET[key]})
-            
+
+    # 종목 필터의 "기타(직접입력)" - 등록된 종목 목록에 없는 이름으로도 검색할 수 있게
+    sport_name = request.GET.get('sport_name')
+    if sport_name:
+        qs = qs.filter(sport__name__icontains=sport_name)
+
     q = request.GET.get('q') or request.GET.get('search')
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(description__icontains=q) | Q(location__icontains=q) | Q(sport__name__icontains=q))
@@ -240,6 +254,7 @@ def classes(request):
         'region_choices': REGION_CHOICES,
         'sports_all': Sport.objects.order_by('pk'),
         'selected_sport': selected_sport,
+        'sport_name': sport_name,
         'level_choices': ['입문', '중급', '고급'],
     })
 

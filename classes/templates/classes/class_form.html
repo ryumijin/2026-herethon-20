@@ -59,7 +59,7 @@
 
 <!-- 2단계: 클래스 정보 작성 (실제 제출 폼) -->
 <div class="form-content" id="classFormStep" style="{% if not form.errors and not is_edit %}display:none;{% endif %}">
-  <form method="post" id="classForm" novalidate action="{% if is_edit %}?edit={{ edit_pk }}{% endif %}">
+  <form method="post" id="classForm" novalidate enctype="multipart/form-data" action="{% if is_edit %}?edit={{ edit_pk }}{% endif %}">
     {% csrf_token %}
     <input type="hidden" name="{{ form.status.html_name }}" value="{{ form.status.value|default:'DRAFT' }}" />
 
@@ -67,18 +67,24 @@
     <div id="classBasicStep" style="{% if form.price.errors or form.location.errors or form.capacity.errors %}display:none;{% endif %}">
       <h2 class="form-section-title">기본 정보</h2>
 
-      {% if is_edit %}
-        <div class="form-field">
-          <label class="form-field-label" for="{{ form.sport.id_for_label }}">종목</label>
-          {{ form.sport }}
-          {% if form.sport.errors %}<p class="field-error">{{ form.sport.errors|join:', ' }}</p>{% endif %}
-        </div>
-      {% else %}
-        <div style="display:none;">
-          {{ form.sport }}
-          {% if form.sport.errors %}<p class="field-error">{{ form.sport.errors|join:', ' }}</p>{% endif %}
-        </div>
-      {% endif %}
+      <div class="form-field">
+        <div class="form-field-label">대표 이미지</div>
+        <label class="upload-box" for="coverImageInput" id="coverImageBox">
+          <img id="coverImagePreviewImg" src="{{ cover_image_url|default:'' }}" alt="" style="{% if not cover_image_url %}display:none;{% endif %} position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:12px;" />
+          <span class="upload-icon-circle" id="coverImageIcon" style="{% if cover_image_url %}display:none;{% endif %}">
+            <img src="{% static 'dashboard/icons/icon=upload.png' %}" alt="" />
+          </span>
+          <span class="upload-title" id="coverImageTitle">{% if cover_image_url %}이미지 변경{% else %}이미지 등록{% endif %}</span>
+          <span class="upload-hint" id="coverImageHint" style="{% if cover_image_url %}display:none;{% endif %}">수업을 이해할 수 있는 대표 사진을 추가해 주세요.</span>
+        </label>
+        <input type="file" name="cover_image" id="coverImageInput" accept="image/*" style="display:none;" />
+      </div>
+
+      <div class="form-field">
+        <label class="form-field-label" for="{{ form.sport.id_for_label }}">종목</label>
+        {{ form.sport }}
+        {% if form.sport.errors %}<p class="field-error">{{ form.sport.errors|join:', ' }}</p>{% endif %}
+      </div>
 
       <div class="form-field">
         <div class="form-field-label">
@@ -98,36 +104,26 @@
         {% if form.one_line_intro.errors %}<p class="field-error">{{ form.one_line_intro.errors|join:', ' }}</p>{% endif %}
       </div>
 
-      {% if is_edit %}
-        <div class="form-field">
-          <div class="form-field-label">난이도</div>
-          <div class="radio-group">
-            <label class="radio-option">
-              <input type="radio" name="{{ form.level.html_name }}" value="입문" {% if form.level.value == '입문' %}checked{% endif %} />
-              <span>입문</span>
-            </label>
-            <label class="radio-option">
-              <input type="radio" name="{{ form.level.html_name }}" value="중급" {% if form.level.value == '중급' %}checked{% endif %} />
-              <span>중급</span>
-            </label>
-            <label class="radio-option">
-              <input type="radio" name="{{ form.level.html_name }}" value="고급" {% if form.level.value == '고급' %}checked{% endif %} />
-              <span>고급</span>
-            </label>
-          </div>
-          {% if form.level.errors %}<p class="field-error">{{ form.level.errors|join:', ' }}</p>{% endif %}
+      <div class="form-field">
+        <div class="form-field-label">난이도</div>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="{{ form.level.html_name }}" value="입문" {% if form.level.value == '입문' %}checked{% endif %} />
+            <span>입문</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="{{ form.level.html_name }}" value="중급" {% if form.level.value == '중급' %}checked{% endif %} />
+            <span>중급</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="{{ form.level.html_name }}" value="고급" {% if form.level.value == '고급' %}checked{% endif %} />
+            <span>고급</span>
+          </label>
         </div>
-      {% else %}
-        <div style="display:none;">
-          <input type="radio" name="{{ form.level.html_name }}" value="입문" {% if form.level.value == '입문' %}checked{% endif %} />
-          <input type="radio" name="{{ form.level.html_name }}" value="중급" {% if form.level.value == '중급' %}checked{% endif %} />
-          <input type="radio" name="{{ form.level.html_name }}" value="고급" {% if form.level.value == '고급' %}checked{% endif %} />
-          {% if form.level.errors %}<p class="field-error">{{ form.level.errors|join:', ' }}</p>{% endif %}
-        </div>
-      {% endif %}
+        {% if form.level.errors %}<p class="field-error">{{ form.level.errors|join:', ' }}</p>{% endif %}
+      </div>
 
       <div class="form-field">
-        <label class="form-field-label" for="{{ form.target.id_for_label }}">참여 대상</label>
         {{ form.target }}
         {% if form.target.errors %}<p class="field-error">{{ form.target.errors|join:', ' }}</p>{% endif %}
       </div>

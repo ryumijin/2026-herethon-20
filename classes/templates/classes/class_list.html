@@ -59,7 +59,7 @@
 </div>
 
 <div class="filter-row">
-  <button type="button" class="filter-chip{% if selected_sport %} is-active{% endif %}" id="sportFilterTrigger">{{ selected_sport.name|default:"종목" }} <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
+  <button type="button" class="filter-chip{% if selected_sport or sport_name %} is-active{% endif %}" id="sportFilterTrigger">{{ selected_sport.name|default:sport_name|default:"종목" }} <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
   <button type="button" class="filter-chip{% if request.GET.region %} is-active{% endif %}" id="regionFilterTrigger">{{ request.GET.region|default:"지역" }} <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
   <button type="button" class="filter-chip{% if request.GET.start_after %} is-active{% endif %}" id="scheduleFilterTrigger">{{ request.GET.start_after|default:"일정" }} <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
   <button type="button" class="filter-chip{% if request.GET.level %} is-active{% endif %}" id="levelFilterTrigger">{{ request.GET.level|default:"난이도" }} <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
@@ -88,11 +88,21 @@
   <span class="sheet-handle"></span>
   <h3 class="filter-sheet-title">종목 선택</h3>
   <div class="filter-chip-grid">
-    <a class="filter-chip{% if not selected_sport %} is-active{% endif %}" href="{% qs_replace sport='' %}">전체</a>
+    <a class="filter-chip{% if not selected_sport and not sport_name %} is-active{% endif %}" href="{% qs_replace sport='' sport_name='' %}">전체</a>
     {% for sport in sports_all %}
-      <a class="filter-chip{% if selected_sport.pk == sport.pk %} is-active{% endif %}" href="{% qs_replace sport=sport.pk %}">{{ sport.name }}</a>
+      <a class="filter-chip{% if selected_sport.pk == sport.pk %} is-active{% endif %}" href="{% qs_replace sport=sport.pk sport_name='' %}">{{ sport.name }}</a>
     {% endfor %}
+    <button type="button" class="filter-chip{% if sport_name %} is-active{% endif %}" id="sportCustomToggle">기타(직접입력)</button>
   </div>
+  <form method="get" class="filter-date-form" id="sportCustomForm" style="margin:10px 20px 0;{% if not sport_name %} display:none;{% endif %}">
+    {% for key, value in request.GET.items %}
+      {% if key != 'sport_name' and key != 'sport' %}
+        <input type="hidden" name="{{ key }}" value="{{ value }}" />
+      {% endif %}
+    {% endfor %}
+    <input class="text-input" type="text" name="sport_name" value="{{ sport_name|default:'' }}" placeholder="종목명을 입력해 주세요." />
+    <button type="submit" class="btn-primary">적용</button>
+  </form>
 </div>
 
 <!-- 지역 필터 -->
