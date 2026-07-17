@@ -78,8 +78,20 @@
   });
 
   // 뒤로가기: 지정된 이전 페이지가 있으면 항상 그 페이지로, 없으면 브라우저 방문 기록상 이전 페이지로 이동
+  // (단, 클래스 개설/수정 폼에서 운영 정보 단계에 있을 때는 페이지를 떠나지 않고 바로 이전 단계로 돌아간다)
   document.querySelectorAll(".back-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
+    btn.addEventListener("click", function (e) {
+      var operationStep = document.getElementById("classOperationStep");
+      var basicStep = document.getElementById("classBasicStep");
+      if (operationStep && basicStep && operationStep.style.display !== "none" && basicStep.style.display === "none") {
+        e.preventDefault();
+        operationStep.style.display = "none";
+        basicStep.style.display = "block";
+        var progressFill = document.getElementById("classFormProgressFill");
+        if (progressFill) progressFill.style.width = "100%";
+        window.scrollTo(0, 0);
+        return;
+      }
       if (btn.dataset.fallback) {
         window.location.href = btn.dataset.fallback;
       } else {
@@ -424,6 +436,19 @@
     var existing = hiddenField.value.trim();
     if (existing) {
       var weeksRaw = existing.indexOf("###GOAL###") !== -1 ? existing.split("###GOAL###")[0] : existing;
+
+      // 목표(GOAL)/준비물(PREP) 구간도 잃어버리지 않도록 보관해뒀다가 제출 시 다시 붙인다
+      if (existing.indexOf("###GOAL###") !== -1) {
+        var afterGoal = existing.split("###GOAL###")[1] || "";
+        var goalParts = afterGoal.split("###PREP###");
+        hiddenField.dataset.goal = goalParts[0] || "";
+        var prepRaw = goalParts[1] || "";
+        var prepInputEl = document.getElementById("prepItemsInput");
+        if (prepInputEl && prepRaw) {
+          prepInputEl.value = prepRaw.split("||").filter(Boolean).join(", ");
+        }
+      }
+
       var weeks = weeksRaw.split("||").filter(function (w) {
         return w.trim() !== "";
       });
@@ -508,18 +533,18 @@
       });
     }
 
-    // 주소: 검색 시트에서 고른 장소 + 상세주소 두 줄을 실제 location 필드로 합치기
+    // 주소: 직접 입력 가능한 인풋 + 검색 시트에서 고른 장소, 상세주소를 실제 location 필드로 합치기
     var locationHidden = document.getElementById("id_location");
-    var locationMainDisplay = document.getElementById("locationMainDisplay");
+    var locationMainInput = document.getElementById("locationMainInput");
     var locationDetail = document.getElementById("locationDetailInput");
     var locationSearchTrigger = document.getElementById("locationSearchTrigger");
     var addressSheet = document.getElementById("addressSheet");
     var addressSheetScrim = document.getElementById("addressSheetScrim");
     var addressSheetSearchInput = document.getElementById("addressSheetSearchInput");
 
-    if (locationHidden && locationMainDisplay && locationDetail && locationHidden.value) {
+    if (locationHidden && locationMainInput && locationDetail && locationHidden.value) {
       var locLines = locationHidden.value.split("\n");
-      if (locLines[0]) locationMainDisplay.textContent = locLines[0];
+      if (locLines[0]) locationMainInput.value = locLines[0];
       locationDetail.value = locLines.slice(1).join(" ") || "";
     }
 
@@ -536,7 +561,7 @@
 
     document.querySelectorAll(".venue-result-item").forEach(function (item) {
       item.addEventListener("click", function () {
-        if (locationMainDisplay) locationMainDisplay.textContent = item.dataset.address;
+        if (locationMainInput) locationMainInput.value = item.dataset.address;
         closeAddressSheet();
       });
     });
@@ -553,20 +578,26 @@
 
     if (classForm) {
       classForm.addEventListener("submit", function () {
-        // 준비물을 커리큘럼 필드의 ###PREP### 마커로 접어넣기 (별도 모델 필드가 없어 기존 커리큘럼 인코딩 방식 재사용)
+        // 목표/준비물을 커리큘럼 필드의 ###GOAL###/###PREP### 마커로 접어넣기 (별도 모델 필드가 없어 기존 커리큘럼 인코딩 방식 재사용)
         var prepInput = document.getElementById("prepItemsInput");
         var hiddenCurriculum = document.getElementById("id_curriculum");
-        if (prepInput && prepInput.value.trim() && hiddenCurriculum) {
-          var items = prepInput.value.split(",").map(function (s) {
-            return s.trim();
-          }).filter(Boolean).join("||");
-          hiddenCurriculum.value += "###GOAL###" + "###PREP###" + items;
+        if (hiddenCurriculum) {
+          var goalText = hiddenCurriculum.dataset.goal || "";
+          var prepValue = prepInput ? prepInput.value.trim() : "";
+          if (goalText || prepValue) {
+            var items = prepValue
+              ? prepValue.split(",").map(function (s) {
+                  return s.trim();
+                }).filter(Boolean).join("||")
+              : "";
+            hiddenCurriculum.value += "###GOAL###" + goalText + "###PREP###" + items;
+          }
         }
 
         // 주소 두 줄을 합쳐서 실제 location 필드에 반영
         // (location은 <input type="text">라 개행 문자를 넣어도 브라우저가 한 줄로 정리해버려서, 쉼표로 이어붙인다)
-        if (locationHidden && locationMainDisplay) {
-          var mainAddr = locationMainDisplay.textContent === "주소를 검색해 주세요." ? "" : locationMainDisplay.textContent;
+        if (locationHidden && locationMainInput) {
+          var mainAddr = locationMainInput.value.trim();
           locationHidden.value = locationDetail && locationDetail.value
             ? mainAddr + ", " + locationDetail.value
             : mainAddr;

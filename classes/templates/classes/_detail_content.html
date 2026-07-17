@@ -130,7 +130,7 @@
     <section class="detail-section">
       <h3>클래스 관리</h3>
       <div class="mypage-list" style="padding:0;">
-        <a class="mypage-list-item" href="?edit=1" style="padding-left:0; padding-right:0;">
+        <a class="mypage-list-item" href="{% url 'class-list' %}?edit={{ class_obj.pk }}" style="padding-left:0; padding-right:0;">
           <span class="label">클래스 정보 수정</span>
           <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
         </a>

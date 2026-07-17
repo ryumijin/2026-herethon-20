@@ -1,6 +1,6 @@
 {% load text_filters %}
 <section class="detail-section">
-  <h3>{% with s=class_obj.schedules.first %}{% if s %}{{ s|weeks_count }}{% else %}0{% endif %}{% endwith %}주 동안 이렇게 배워요</h3>
+  <h3>{{ weeks_raw|split:'||'|length }}주 동안 이렇게 배워요</h3>
   <div class="curriculum-list">
     {% for week in weeks_raw|split:'||' %}
       {% with week_parts=week|split:'::' %}

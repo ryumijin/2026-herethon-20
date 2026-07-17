@@ -63,28 +63,52 @@ def sport_detail(request, pk):
 
 @require_http_methods(['GET', 'POST'])
 def classes(request):
+    # ?edit=<pk> 로 들어오면 개설 마법사를 기존 클래스 수정용으로 재사용한다
+    edit_pk = request.GET.get('edit')
+    instance = None
+    if edit_pk:
+        instance = get_object_or_404(Class, pk=edit_pk)
+        if not _host_allowed(request.user, instance):
+            return _forbidden(request)
+
     if request.method == 'POST':
-        if not request.user.is_authenticated:
-            return redirect('login')
-        if not (request.user.is_staff or getattr(request.user, 'is_verified_athlete', False)):
-            return _forbidden(request, '선수 인증 완료 사용자만 클래스를 개설할 수 있습니다.')
-            
-        form = ClassForm(request.POST)
+        if instance is None:
+            if not request.user.is_authenticated:
+                return redirect('login')
+            if not (request.user.is_staff or getattr(request.user, 'is_verified_athlete', False)):
+                return _forbidden(request, '선수 인증 완료 사용자만 클래스를 개설할 수 있습니다.')
+
+        form = ClassForm(request.POST, instance=instance)
         if form.is_valid():
             obj = form.save(commit=False)
-            obj.host = request.user
-            # 처음 생성 시에는 DRAFT(작성 중) 상태로 저장
-            obj.status = Class.Status.DRAFT 
+            if instance is None:
+                obj.host = request.user
+                # 처음 생성 시에는 DRAFT(작성 중) 상태로 저장
+                obj.status = Class.Status.DRAFT
             obj.save()
-            messages.success(request, '클래스가 임시 저장되었습니다! 미리보기에서 최종 게시를 해주세요.')
-            
-            return redirect('class-preview', pk=obj.pk)
-            
-        return render(request, 'classes/class_form.html', {'form': form})
-        
+
+            if instance is None:
+                messages.success(request, '클래스가 임시 저장되었습니다! 미리보기에서 최종 게시를 해주세요.')
+            else:
+                messages.success(request, '클래스를 수정했습니다.')
+
+            # 아직 게시 전(DRAFT)인 클래스는 미리보기로, 이미 공개된 클래스는 상세로 돌아간다
+            if obj.status == Class.Status.DRAFT:
+                return redirect('class-preview', pk=obj.pk)
+            return redirect('class-detail', pk=obj.pk)
+
+        return render(request, 'classes/class_form.html', {
+            'form': form, 'is_edit': instance is not None, 'edit_pk': edit_pk,
+        })
+
+    if edit_pk:
+        return render(request, 'classes/class_form.html', {
+            'form': ClassForm(instance=instance), 'is_edit': True, 'edit_pk': edit_pk,
+        })
+
     if request.GET.get('create') == '1' and request.user.is_authenticated:
         return render(request, 'classes/class_form.html', {'form': ClassForm()})
-        
+
     # --- GET: 목록 조회 파트 ---
     # 메인 목록에는 오직 공개된('OPEN') 클래스만 노출
     qs = Class.objects.select_related('host', 'sport').prefetch_related('images', 'schedules').filter(status=Class.Status.OPEN)

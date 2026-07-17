@@ -2436,6 +2436,11 @@ body {
 .app-message-warning { background: #fff6e0; color: #8a5a00; }
 
 .field-error { margin: 4px 0 0; font-size: 12px; color: var(--accent); }
+.form-field input[aria-invalid="true"],
+.form-field select[aria-invalid="true"],
+.form-field textarea[aria-invalid="true"] {
+  border-color: var(--accent);
+}
 .form-error-box {
   margin: 0 20px 16px;
   padding: 12px 14px;

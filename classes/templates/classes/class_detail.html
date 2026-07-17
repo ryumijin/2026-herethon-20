@@ -94,7 +94,7 @@
           <span class="label">공지 관리</span>
           <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
         </a>
-        <a class="mypage-list-item" href="?edit=1">
+        <a class="mypage-list-item" href="{% url 'class-list' %}?edit={{ class_obj.pk }}">
           <span class="label">클래스 정보 수정</span>
           <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
         </a>
