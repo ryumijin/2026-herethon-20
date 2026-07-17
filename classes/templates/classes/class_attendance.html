@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load text_filters %}
+{% block title %}참여자 관리{% endblock %}
+{% block header %}
+{% url 'class-detail' class_obj.pk as back_url %}
+{% include 'components/simple_header.html' with title="참여자 관리" back_url=back_url|add:"?manage=1" %}
+<div class="tab-row">
+  <a class="tab-item" href="{% url 'class-reservations' class_obj.pk %}">참여자 명단</a>
+  <span class="tab-item active">회차별 출석</span>
+</div>
+{% endblock %}
+{% block content %}
+{% with schedule=class_obj.schedules.first %}
+{% with total_weeks=schedule|weeks_count %}
+{% with session=request.GET.session|default:"1"|add:0 %}
+<div class="session-chip-row">
+  {% for n in total_weeks|make_range %}
+    <a class="session-chip{% if n == session %} is-selected{% endif %}" href="?session={{ n }}" style="text-decoration:none;">
+      <span class="num">{{ n }}회차</span>
+      <span class="date">{{ schedule|session_dates:n|date:"n/j" }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+<div class="session-detail">
+  <div class="session-detail-title">
+    {{ session }}회차
+    {% if '::' in class_obj.curriculum %}
+      · {{ class_obj.curriculum|split:'###GOAL###'|first|split:'||'|nth:session|split:'::'|first }}
+    {% endif %}
+  </div>
+  <div class="session-detail-date">{{ schedule|session_dates:session|date:"Y년 n월 j일" }} {{ schedule|session_dates:session|weekday_kr }} {{ schedule|session_dates:session|date:"A g:i" }}</div>
+</div>
+
+{% session_attendance_counts class_obj session as counts %}
+<div class="attend-summary-row">
+  <span class="summary-pill status-present">출석 {{ counts.attended }}</span>
+  <span class="summary-pill status-absent">결석 {{ counts.absent }}</span>
+  <span class="summary-pill is-outline">미체크 {{ counts.unchecked }}</span>
+</div>
+
+<div class="attendance-list">
+  {% for reservation in class_obj.reservations.all %}
+    {% with att=reservation|attendance_for_session:session %}
+      <div class="attendance-row">
+        {% if reservation.user.profile_image %}
+          <img class="participant-avatar" src="{{ reservation.user.profile_image }}" alt="" style="border-radius:50%; object-fit:cover;" />
+        {% else %}
+          <span class="participant-avatar"></span>
+        {% endif %}
+        <span class="participant-name">{{ reservation.user.nickname }}</span>
+        <div class="attend-toggle">
+          <form method="post" action="{% url 'attendance-mark' %}" style="display:contents;">
+            {% csrf_token %}
+            <input type="hidden" name="reservation_id" value="{{ reservation.pk }}" />
+            <input type="hidden" name="session_number" value="{{ session }}" />
+            <input type="hidden" name="_method" value="DELETE" />
+            <button type="submit" class="attend-toggle-btn status-uncheck{% if not att %} is-active{% endif %}">미체크</button>
+          </form>
+          <form method="post" action="{% url 'attendance-mark' %}" style="display:contents;">
+            {% csrf_token %}
+            <input type="hidden" name="reservation_id" value="{{ reservation.pk }}" />
+            <input type="hidden" name="session_number" value="{{ session }}" />
+            <input type="hidden" name="status" value="ATTENDED" />
+            <button type="submit" class="attend-toggle-btn status-present{% if att.status == 'ATTENDED' %} is-active{% endif %}">출석</button>
+          </form>
+          <form method="post" action="{% url 'attendance-mark' %}" style="display:contents;">
+            {% csrf_token %}
+            <input type="hidden" name="reservation_id" value="{{ reservation.pk }}" />
+            <input type="hidden" name="session_number" value="{{ session }}" />
+            <input type="hidden" name="status" value="ABSENT" />
+            <button type="submit" class="attend-toggle-btn status-absent{% if att.status == 'ABSENT' %} is-active{% endif %}">결석</button>
+          </form>
+        </div>
+      </div>
+    {% endwith %}
+  {% empty %}
+    <p class="empty-state">참여자가 없어요.</p>
+  {% endfor %}
+</div>
+{% endwith %}
+{% endwith %}
+{% endwith %}
+{% endblock %}
+{% block bottom_nav %}{% endblock %}

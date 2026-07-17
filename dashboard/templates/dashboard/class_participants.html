@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class · 참여자 관리</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="simple-header">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="class_manage.html">
+        <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
+      </button>
+      <h1>참여자 관리</h1>
+    </header>
+
+    <!-- 탭 -->
+    <div class="tab-row">
+      <button class="tab-item active" data-tab="list">참여자 명단</button>
+      <button class="tab-item" data-tab="attendance">회차별 출석</button>
+    </div>
+
+    <div class="page-body">
+      <!-- 참여자 명단 -->
+      <div class="tab-panel active" data-panel="list">
+        <div class="participants-content">
+          <div class="participants-heading">참여자 5명 <span class="sub">모집 인원 5명</span></div>
+          <div class="participant-list">
+            <div class="participant-card">
+              <span class="participant-avatar"></span>
+              <div class="participant-info">
+                <span class="participant-name">김민지</span>
+                <span class="participant-date">7월 13일 신청</span>
+              </div>
+            </div>
+            <div class="participant-card">
+              <span class="participant-avatar"></span>
+              <div class="participant-info">
+                <span class="participant-name">이지은</span>
+                <span class="participant-date">7월 14일 신청</span>
+              </div>
+            </div>
+            <div class="participant-card">
+              <span class="participant-avatar"></span>
+              <div class="participant-info">
+                <span class="participant-name">박서연</span>
+                <span class="participant-date">7월 15일 신청</span>
+              </div>
+            </div>
+            <div class="participant-card">
+              <span class="participant-avatar"></span>
+              <div class="participant-info">
+                <span class="participant-name">최유진</span>
+                <span class="participant-date">7월 15일 신청</span>
+              </div>
+            </div>
+            <div class="participant-card">
+              <span class="participant-avatar"></span>
+              <div class="participant-info">
+                <span class="participant-name">정수아</span>
+                <span class="participant-date">7월 15일 신청</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 회차별 출석 -->
+      <div class="tab-panel" data-panel="attendance">
+        <div class="session-chip-row">
+          <button class="session-chip is-selected">
+            <span class="num">1회차</span>
+            <span class="date">7/24</span>
+          </button>
+          <button class="session-chip">
+            <span class="num">2회차</span>
+            <span class="date">7/31</span>
+          </button>
+          <button class="session-chip">
+            <span class="num">3회차</span>
+            <span class="date">8/7</span>
+          </button>
+          <button class="session-chip">
+            <span class="num">4회차</span>
+            <span class="date">8/14</span>
+          </button>
+          <button class="session-chip">
+            <span class="num">5회차</span>
+            <span class="date">8/21</span>
+          </button>
+        </div>
+
+        <div class="session-detail">
+          <div class="session-detail-title">1회차 · 현재 자세 점검</div>
+          <div class="session-detail-date">2026년 7월 24일 금요일 오후 8:00</div>
+        </div>
+
+        <div class="attend-summary-row">
+          <span class="summary-pill status-present">출석 4</span>
+          <span class="summary-pill status-absent">결석 1</span>
+          <span class="summary-pill is-outline">미체크 0</span>
+        </div>
+
+        <div class="attendance-list">
+          <div class="attendance-row">
+            <span class="participant-avatar"></span>
+            <span class="participant-name">김민지</span>
+            <div class="attend-toggle">
+              <button class="attend-toggle-btn status-uncheck is-active" data-status="미체크">미체크</button>
+              <button class="attend-toggle-btn status-present" data-status="출석">출석</button>
+              <button class="attend-toggle-btn status-absent" data-status="결석">결석</button>
+            </div>
+          </div>
+          <div class="attendance-row">
+            <span class="participant-avatar"></span>
+            <span class="participant-name">이지은</span>
+            <div class="attend-toggle">
+              <button class="attend-toggle-btn status-uncheck" data-status="미체크">미체크</button>
+              <button class="attend-toggle-btn status-present is-active" data-status="출석">출석</button>
+              <button class="attend-toggle-btn status-absent" data-status="결석">결석</button>
+            </div>
+          </div>
+          <div class="attendance-row">
+            <span class="participant-avatar"></span>
+            <span class="participant-name">박서연</span>
+            <div class="attend-toggle">
+              <button class="attend-toggle-btn status-uncheck" data-status="미체크">미체크</button>
+              <button class="attend-toggle-btn status-present is-active" data-status="출석">출석</button>
+              <button class="attend-toggle-btn status-absent" data-status="결석">결석</button>
+            </div>
+          </div>
+          <div class="attendance-row">
+            <span class="participant-avatar"></span>
+            <span class="participant-name">최유진</span>
+            <div class="attend-toggle">
+              <button class="attend-toggle-btn status-uncheck" data-status="미체크">미체크</button>
+              <button class="attend-toggle-btn status-present" data-status="출석">출석</button>
+              <button class="attend-toggle-btn status-absent is-active" data-status="결석">결석</button>
+            </div>
+          </div>
+          <div class="attendance-row">
+            <span class="participant-avatar"></span>
+            <span class="participant-name">정수아</span>
+            <div class="attend-toggle">
+              <button class="attend-toggle-btn status-uncheck" data-status="미체크">미체크</button>
+              <button class="attend-toggle-btn status-present is-active" data-status="출석">출석</button>
+              <button class="attend-toggle-btn status-absent" data-status="결석">결석</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <nav class="bottom-nav">
+      <button class="nav-item">
+        <img class="icon icon-home-line" src="../../static/dashboard/icons/icon=home-line.png" alt="" />
+        Home
+      </button>
+      <button class="nav-item active">
+        <img class="icon icon-class-fill" src="../../static/dashboard/icons/icon=class-fill.png" alt="" />
+        Class
+      </button>
+      <button class="nav-item" data-href="mypage_before.html">
+        <img class="icon icon-mypage-line" src="../../static/dashboard/icons/icon=mypage-line.png" alt="" />
+        My
+      </button>
+    </nav>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

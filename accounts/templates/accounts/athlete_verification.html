@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}선수 인증{% endblock %}
+{% block header %}
+{% url 'me' as back_url %}
+{% include 'components/simple_header.html' with title="선수 인증" back_url=back_url %}
+{% endblock %}
+
+{% block content %}
+{% if not verification %}
+  <div class="form-content">
+    <h2 class="verify-request-title">선수 경력을 인증해 주세요.</h2>
+    <p class="verify-request-desc">종목을 선택하고 선수 경력을 확인할 수 있는 자료를 제출해 주세요.</p>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- 종목 선택 -->
+      {% with sport_val=form.sport.value %}
+      <div class="field-group select-group{% if sport_val and sport_val not in sport_names %} is-custom{% endif %}">
+        <div class="field-label">종목 <span class="field-required">(필수)</span></div>
+        <div class="select-field">
+          <span class="select-value">{{ form.sport.value|default:"종목을 선택해 주세요" }}</span>
+          <input class="select-value-input" type="text" name="{{ form.sport.html_name }}" id="{{ form.sport.id_for_label }}" value="{{ form.sport.value|default:'' }}" placeholder="종목명을 입력해 주세요." />
+          <button class="select-toggle" type="button" aria-label="종목 선택">
+            <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" />
+          </button>
+        </div>
+        <div class="select-dropdown">
+          {% for sport in sports %}
+            <button class="select-option{% if form.sport.value == sport.name %} is-selected{% endif %}" data-value="{{ sport.name }}" type="button">
+              {{ sport.name }}
+              <img class="icon-check" src="{% static 'dashboard/icons/icon=check-line.png' %}" alt="" />
+            </button>
+          {% endfor %}
+          <button class="select-option" data-value="" data-custom="true" type="button">
+            기타(직접 입력)
+            <img class="icon-check" src="{% static 'dashboard/icons/icon=check-line.png' %}" alt="" />
+          </button>
+        </div>
+        {% if form.sport.errors %}<p class="field-error">{{ form.sport.errors|join:', ' }}</p>{% endif %}
+      </div>
+      {% endwith %}
+
+      <!-- 소속 / 활동 기간 / 주요 경력 (한 카드로 간결하게) -->
+      <div class="field-group">
+        <div class="field-label">선수 경력 정보 <span class="field-required">(필수)</span></div>
+        <div class="compact-field-card">
+          <div class="compact-field-row">
+            <label for="{{ form.organization.id_for_label }}">소속</label>
+            {{ form.organization }}
+          </div>
+          <div class="compact-field-row">
+            <label for="{{ form.career_period.id_for_label }}">활동 기간</label>
+            {{ form.career_period }}
+          </div>
+          <div class="compact-field-row">
+            <label for="{{ form.career_description.id_for_label }}">주요 경력</label>
+            {{ form.career_description }}
+          </div>
+        </div>
+        {% if form.organization.errors or form.career_period.errors or form.career_description.errors %}
+          <p class="field-error">{{ form.organization.errors|join:', ' }}{{ form.career_period.errors|join:', ' }}{{ form.career_description.errors|join:', ' }}</p>
+        {% endif %}
+      </div>
+
+      <!-- 증빙 자료 첨부 -->
+      <div class="field-group">
+        <div class="field-label">증빙 자료 첨부 <span class="field-required">(필수)</span></div>
+        <label class="upload-box" for="{{ form.proof_file.id_for_label }}">
+          <span class="upload-icon-circle">
+            <img src="{% static 'dashboard/icons/icon=upload.png' %}" alt="" />
+          </span>
+          <span class="upload-title">파일 업로드</span>
+          <span class="upload-hint">선수 등록증, 대회 기록 등 (PDF, JPG, PNG)</span>
+        </label>
+        <input type="file" name="{{ form.proof_file.html_name }}" id="{{ form.proof_file.id_for_label }}" style="display:none;" accept=".pdf,.jpg,.jpeg,.png" />
+
+        <div class="file-row" id="proofFileRow" style="display:none;">
+          <img class="file-icon" src="{% static 'dashboard/icons/icon=file.png' %}" alt="" />
+          <div class="file-info">
+            <span class="file-name" id="proofFileName"></span>
+            <span class="file-size" id="proofFileSize"></span>
+          </div>
+          <button type="button" class="file-remove-btn" aria-label="파일 삭제">
+            <img src="{% static 'dashboard/icons/icon=close-medium-line.png' %}" alt="" />
+          </button>
+        </div>
+        {% if form.proof_file.errors %}<p class="field-error">{{ form.proof_file.errors|join:', ' }}</p>{% endif %}
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+      <p class="form-note">제출한 자료는 인증 확인 용도로만 사용됩니다.</p>
+      <button type="submit" class="btn-primary" style="width:100%;">인증 요청하기</button>
+    </form>
+  </div>
+
+{% elif verification.status == 'PENDING' %}
+  <div class="status-content">
+    <span class="status-icon-wrap">
+      <span class="status-icon-pending">
+        <img src="{% static 'dashboard/icons/icon=check-line.png' %}" alt="" />
+      </span>
+    </span>
+    <h2 class="status-title">인증 정보를 검토하고 있어요</h2>
+    <p class="status-desc">제출한 선수 경력 자료를 확인하고 있습니다.<br />검토가 완료되면 인증 결과를 알려드릴게요.</p>
+
+    <div class="status-info-card">
+      <div class="status-info-row">
+        <span class="label">인증 종목</span>
+        <span class="value">{{ verification.sport }}</span>
+      </div>
+      <div class="status-info-row">
+        <span class="label">신청일</span>
+        <span class="value">{{ verification.submitted_at|date:"Y년 n월 j일" }}</span>
+      </div>
+    </div>
+
+    <p class="status-note">검토 중에는 제출한 정보를 수정할 수 없어요.</p>
+  </div>
+
+{% elif verification.status == 'APPROVED' %}
+  <div class="status-content">
+    <span class="status-icon-wrap"><img src="{% static 'dashboard/icons/icon=checks.png' %}" alt="" /></span>
+    <h2 class="status-title">선수 인증이 완료되었어요</h2>
+    <p class="status-desc">이제 선수 경험을 바탕으로<br />나만의 운동 클래스를 만들 수 있어요.</p>
+
+    <div class="status-info-card">
+      <div class="status-info-row">
+        <span class="label">인증 종목</span>
+        <span class="value">{{ verification.sport }}</span>
+      </div>
+      <div class="status-info-row">
+        <span class="label">인증 완료일</span>
+        <span class="value">{{ verification.reviewed_at|date:"Y년 n월 j일"|default:"-" }}</span>
+      </div>
+    </div>
+
+    <div class="status-highlight-box">
+      클래스를 개설하기 전에 참여자에게 보여줄 선수 경력과 코치 소개를 확인해 주세요.
+      <a class="status-link-btn" href="{% url 'me' %}?next=athlete-verification#profile-edit-form">선수 프로필 수정하기 &gt;</a>
+    </div>
+  </div>
+
+{% else %}
+  <div class="status-content">
+    <h2 class="status-title">인증이 반려되었어요</h2>
+    <p class="status-desc">제출해 주신 자료로는 인증을 확인하기 어려웠어요.<br />자세한 사유는 고객센터로 문의해 주세요.</p>
+    <div class="status-info-card">
+      <div class="status-info-row">
+        <span class="label">인증 종목</span>
+        <span class="value">{{ verification.sport }}</span>
+      </div>
+      <div class="status-info-row">
+        <span class="label">신청일</span>
+        <span class="value">{{ verification.submitted_at|date:"Y년 n월 j일" }}</span>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block footer %}
+{% if verification.status == 'PENDING' %}
+  <div class="status-footer">
+    <a class="verify-start-btn" href="{% url 'class-list' %}">클래스 둘러보기</a>
+  </div>
+{% elif verification.status == 'APPROVED' %}
+  <div class="status-footer two-btn">
+    <a class="btn-secondary" href="{% url 'me' %}">홈으로</a>
+    <a class="verify-start-btn" href="{% url 'class-list' %}?create=1">
+      <img src="{% static 'dashboard/icons/icon=add.png' %}" alt="" />
+      클래스 만들기
+    </a>
+  </div>
+{% elif verification %}
+  <div class="status-footer">
+    <a class="verify-start-btn" href="{% url 'me' %}">마이페이지로</a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if verification.status == 'PENDING' %}
+<script>
+  (function () {
+    setTimeout(function () {
+      var body = new URLSearchParams();
+      body.set("csrfmiddlewaretoken", "{{ csrf_token }}");
+      fetch("{% url 'athlete-verification-approve' %}", {
+        method: "POST",
+        body: body,
+        credentials: "same-origin",
+      }).then(function () {
+        window.location.reload();
+      });
+    }, 5000);
+  })();
+</script>
+{% endif %}
+{% endblock %}

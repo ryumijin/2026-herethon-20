@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class · 운영 정보 작성</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="simple-header">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="class_create.html">
+        <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
+      </button>
+      <h1>운영 정보 작성</h1>
+    </header>
+    <div class="form-progress"><div class="form-progress-fill" style="width: 65%"></div></div>
+
+    <div class="page-body">
+      <div class="form-content">
+        <h2 class="form-section-title">진행 일정</h2>
+
+        <!-- 총 회차 -->
+        <div class="form-field">
+          <div class="session-count-row">
+            <span>총</span>
+            <input class="text-input session-count-input" id="sessionCountInput" type="text" value="4" readonly />
+            <span>회</span>
+          </div>
+          <p class="form-hint">이전 단계에서 설정한 회차가 자동 반영되었어요.</p>
+        </div>
+
+        <!-- 수업 시작일 -->
+        <div class="form-field">
+          <div class="form-field-label">수업 시작일</div>
+          <input class="text-input" type="date" value="2026-07-24" />
+        </div>
+
+        <!-- 수업 시간 -->
+        <div class="form-field">
+          <div class="form-field-label">수업 시간</div>
+          <div class="time-range-row">
+            <input class="text-input" type="time" value="20:00" />
+            <span class="time-range-sep">–</span>
+            <input class="text-input" type="time" value="21:00" />
+          </div>
+        </div>
+
+        <!-- 모집 인원 -->
+        <div class="form-field">
+          <div class="form-field-label">모집 인원</div>
+          <div class="stepper">
+            <button class="stepper-btn" type="button" data-step="minus" aria-label="인원 줄이기">–</button>
+            <span class="stepper-value">5</span>
+            <span class="stepper-unit">명</span>
+            <button class="stepper-btn" type="button" data-step="plus" aria-label="인원 늘리기">+</button>
+          </div>
+        </div>
+
+        <h2 class="form-section-title">진행 장소</h2>
+
+        <!-- 주소 -->
+        <div class="form-field">
+          <div class="form-field-label">주소</div>
+          <button class="address-search-field" type="button">
+            <img class="icon" src="../../static/dashboard/icons/icon=search.png" alt="" />
+            <span>서울 마포구 대흥로 20길 8</span>
+          </button>
+          <input class="text-input address-detail-input" type="text" value="마포아트센터 지하 1층 수영장" />
+        </div>
+
+        <!-- 준비물 -->
+        <div class="form-field">
+          <div class="form-field-label">준비물</div>
+          <input class="text-input" type="text" value="수영복, 수경, 수모, 개인 수건" />
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button class="btn-secondary">임시저장</button>
+        <button class="btn-primary" data-href="class_preview.html">미리보기</button>
+      </div>
+    </div>
+
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

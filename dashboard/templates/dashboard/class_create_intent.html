@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class · 클래스 개설</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="simple-header">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="mypage_before.html">
+        <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
+      </button>
+      <h1>클래스 개설</h1>
+    </header>
+    <div class="form-progress"><div class="form-progress-fill" style="width: 15%"></div></div>
+
+    <div class="page-body">
+      <div class="form-content">
+        <h2 class="form-section-title intent-title">어떤 수업을 열고 싶나요?</h2>
+        <p class="intent-desc">가르치고 싶은 내용과 참여자 수준을 정하면,<br />클래스 정보를 순서대로 작성할 수 있어요.</p>
+
+        <!-- 2-1. 종목 -->
+        <div class="question-block">
+          <div class="question-label">어떤 종목의 수업인가요?</div>
+          <div class="choice-chip-row" id="sportChips">
+            <button class="choice-chip" data-value="축구" type="button">축구</button>
+            <button class="choice-chip" data-value="농구" type="button">농구</button>
+            <button class="choice-chip" data-value="야구" type="button">야구</button>
+            <button class="choice-chip" data-value="배드민턴" type="button">배드민턴</button>
+            <button class="choice-chip is-selected" data-value="수영" type="button">수영</button>
+            <button class="choice-chip" data-value="테니스" type="button">테니스</button>
+            <button class="choice-chip" data-value="기타(직접 입력)" type="button">기타(직접 입력)</button>
+          </div>
+        </div>
+
+        <!-- 2-2. 수업 목표 -->
+        <div class="question-block">
+          <div class="question-label">수업이 끝난 뒤 참여자가 무엇을 할 수 있게 되면 좋을까요?</div>
+          <textarea class="textarea-input" id="goalInput" rows="2">자유형 호흡과 팔 동작을 연결해 50m를 안정적으로 완주한다.</textarea>
+        </div>
+
+        <!-- 2-3. 난이도 -->
+        <div class="question-block">
+          <div class="question-label">개설할 클래스의 난이도는 어떨까요?</div>
+          <div class="radio-group" id="levelRadios">
+            <label class="radio-option">
+              <input type="radio" name="intent-level" value="입문" />
+              <span>입문</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="intent-level" value="중급" checked />
+              <span>중급</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="intent-level" value="고급" />
+              <span>고급</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2-4. 자신 있는 내용 -->
+        <div class="question-block">
+          <div class="question-label">가장 자신 있게 가르칠 수 있는 내용은 무엇인가요?</div>
+          <div class="choice-chip-row" id="strengthChips">
+            <button class="choice-chip" data-value="처음 배우는 기초 동작" type="button">처음 배우는 기초 동작</button>
+            <button class="choice-chip is-selected" data-value="자세 및 동작 교정" type="button">자세 및 동작 교정</button>
+            <button class="choice-chip" data-value="경기 규칙과 흐름 이해" type="button">경기 규칙과 흐름 이해</button>
+            <button class="choice-chip" data-value="실전 기술 연습" type="button">실전 기술 연습</button>
+            <button class="choice-chip" data-value="체력 및 컨디셔닝" type="button">체력 및 컨디셔닝</button>
+            <button class="choice-chip" data-value="운동 복귀 적응" type="button">운동 복귀 적응</button>
+            <button class="choice-chip" data-value="기타(직접 입력)" type="button">기타(직접 입력)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button class="btn-primary" id="intentSubmitBtn">이 방향으로 클래스 정보 작성하기</button>
+      </div>
+    </div>
+
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

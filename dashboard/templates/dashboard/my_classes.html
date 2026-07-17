@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class · 내가 개설한 클래스</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="simple-header">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="class_after.html">
+        <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
+      </button>
+      <h1>내가 개설한 클래스</h1>
+    </header>
+
+    <div class="page-body">
+      <div class="create-class-row">
+        <button class="create-class-btn">
+          <img src="../../static/dashboard/icons/icon=add.png" alt="" />
+          클래스 개설
+        </button>
+      </div>
+
+      <div class="section-label">현재 운영 중인 클래스</div>
+
+      <button class="manage-class-card is-active" data-href="class_manage.html">
+        <span class="badge-status">진행 중</span>
+        <img class="card-chevron" src="../../static/dashboard/icons/icon=right-line.png" alt="" />
+        <div class="card-title">자유형 자세 교정반</div>
+        <div class="card-next">
+          <img class="icon" src="../../static/dashboard/icons/icon=calendar-line.png" alt="" />
+          다음 수업 7/24(금) 오후 8:00
+        </div>
+      </button>
+
+      <div class="section-label past-classes-label">지난 클래스</div>
+
+      <button class="manage-class-card">
+        <span class="badge-status">완료</span>
+        <img class="card-chevron" src="../../static/dashboard/icons/icon=right-line.png" alt="" />
+        <div class="card-title">접영 킥 집중반</div>
+        <div class="card-next">
+          <img class="icon" src="../../static/dashboard/icons/icon=calendar-line.png" alt="" />
+          2026년 5월 2일 – 2026년 5월 23일
+        </div>
+      </button>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <nav class="bottom-nav">
+      <button class="nav-item">
+        <img class="icon icon-home-line" src="../../static/dashboard/icons/icon=home-line.png" alt="" />
+        Home
+      </button>
+      <button class="nav-item active">
+        <img class="icon icon-class-fill" src="../../static/dashboard/icons/icon=class-fill.png" alt="" />
+        Class
+      </button>
+      <button class="nav-item" data-href="mypage_before.html">
+        <img class="icon icon-mypage-line" src="../../static/dashboard/icons/icon=mypage-line.png" alt="" />
+        My
+      </button>
+    </nav>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

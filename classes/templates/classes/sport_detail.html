@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ sport.name }}{% endblock %}
+{% block header %}
+{% url 'sport-list' as back_url %}
+{% include 'components/simple_header.html' with title=sport.name back_url=back_url %}
+{% endblock %}
+{% block content %}
+{% if user.is_staff %}
+  <div class="form-content">
+    <form method="post">
+      {% csrf_token %}
+      {% include 'components/form_fields.html' with form=form %}
+      <button type="submit" class="btn-primary" style="width:100%;">수정</button>
+    </form>
+    <form method="post" style="margin-top:10px;" onsubmit="return confirm('삭제할까요?');">
+      {% csrf_token %}
+      <button type="submit" name="_method" value="DELETE" class="btn-secondary" style="width:100%; color:var(--accent); border-color:var(--accent);">삭제</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class · 선수 인증 후</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="app-header">
+      <h1>Class</h1>
+      <div class="header-actions">
+        <button class="icon-btn" aria-label="검색">
+          <img class="icon icon-search" src="../../static/dashboard/icons/icon=search.png" alt="" />
+        </button>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <!-- 내가 개설한 클래스 -->
+      <div class="section-header is-link" data-href="my_classes.html">
+        <h2>내가 개설한 클래스</h2>
+        <img class="icon icon-right" src="../../static/dashboard/icons/icon=right-line.png" alt="" />
+      </div>
+
+      <div class="my-class-scroll">
+        <article class="my-class-card" data-title="물과 친해지는 첫 수영" data-href="class_manage.html">
+          <div class="badge-count"><img class="icon icon-group" src="../../static/dashboard/icons/icon=group.png" alt="" />0/6</div>
+          <div class="badge-draft">임시 저장</div>
+          <div class="my-class-title">물과 친해지는<br />첫 수영</div>
+        </article>
+
+        <div class="add-class-card">
+          <img class="icon icon-add" src="../../static/dashboard/icons/icon=add.png" alt="" />
+          <span>클래스<br />개설</span>
+        </div>
+      </div>
+
+      <!-- 모집 중인 클래스 -->
+      <div class="section-header is-link">
+        <h2>모집 중인 클래스</h2>
+        <img class="icon icon-right" src="../../static/dashboard/icons/icon=right-line.png" alt="" />
+      </div>
+
+      <div class="class-list">
+        <article class="class-card photo-1" data-title="퇴근 후 4주 농구 입문">
+          <button class="bookmark-btn is-bookmarked" aria-label="북마크">
+            <img class="icon icon-bookmark-line" src="../../static/dashboard/icons/icon=bookmark-line.png" alt="" />
+            <img class="icon icon-bookmark-fill" src="../../static/dashboard/icons/icon=bookmark-fill.png" alt="" />
+          </button>
+          <div class="meta-row">
+            <span class="meta-item"><img class="icon icon-calendar" src="../../static/dashboard/icons/icon=calendar-line.png" alt="" />7/21 - 8/11</span>
+            <span class="meta-item"><img class="icon icon-location" src="../../static/dashboard/icons/icon=location-line.png" alt="" />서울 마포구</span>
+            <span class="meta-item"><img class="icon icon-group" src="../../static/dashboard/icons/icon=group.png" alt="" />3/8</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">퇴근 후 4주 농구 입문</div>
+            <div class="card-desc">드리블부터 슛까지, 처음 배우는 사람을 위한 저녁 농구 수업</div>
+            <div class="coach-row">
+              <img class="coach-avatar" src="../../static/dashboard/icons/수업 프로필.png" alt="" />
+              <span class="coach-name">서유진 코치</span>
+              <span class="coach-desc">전 여자프로농구 선수</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="class-card photo-2" data-title="처음 시작하는 여성 풋살 4주">
+          <button class="bookmark-btn" aria-label="북마크">
+            <img class="icon icon-bookmark-line" src="../../static/dashboard/icons/icon=bookmark-line.png" alt="" />
+            <img class="icon icon-bookmark-fill" src="../../static/dashboard/icons/icon=bookmark-fill.png" alt="" />
+          </button>
+          <div class="meta-row">
+            <span class="meta-item"><img class="icon icon-calendar" src="../../static/dashboard/icons/icon=calendar-line.png" alt="" />7/22 - 8/12</span>
+            <span class="meta-item"><img class="icon icon-location" src="../../static/dashboard/icons/icon=location-line.png" alt="" />서울 마포구</span>
+            <span class="meta-item"><img class="icon icon-group" src="../../static/dashboard/icons/icon=group.png" alt="" />8/12</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">처음 시작하는 여성 풋살 4주</div>
+            <div class="card-desc">공을 차본 적 없어도 함께 시작할 수 있는 여성 풋살 클래스</div>
+            <div class="coach-row">
+              <img class="coach-avatar" src="../../static/dashboard/icons/수업프로필2.png" alt="" />
+              <span class="coach-name">정다은 코치</span>
+              <span class="coach-desc">전 여자축구 국가대표</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <nav class="bottom-nav">
+      <button class="nav-item">
+        <img class="icon icon-home-line" src="../../static/dashboard/icons/icon=home-line.png" alt="" />
+        Home
+      </button>
+      <button class="nav-item active">
+        <img class="icon icon-class-fill" src="../../static/dashboard/icons/icon=class-fill.png" alt="" />
+        Class
+      </button>
+      <button class="nav-item" data-href="mypage_before.html">
+        <img class="icon icon-mypage-line" src="../../static/dashboard/icons/icon=mypage-line.png" alt="" />
+        My
+      </button>
+    </nav>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

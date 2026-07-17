@@ -1,0 +1,46 @@
+{% load static %}
+{% load text_filters %}
+{% with photo=class_obj.images.first %}
+<div class="detail-hero{% if photo %} detail-hero-photo-2{% endif %}"
+     style="{% if photo %}background-image: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.05) 25%, rgba(0,0,0,0.1) 55%, rgba(0,0,0,0.82) 100%), url('{{ photo.display_url }}'); background-size:cover; background-position:center;{% endif %}">
+  <header class="detail-hero-header">
+    <a class="icon-btn back-btn" href="{% url 'class-list' %}" aria-label="뒤로가기">
+      <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
+    </a>
+    <h1>클래스 상세</h1>
+    {% with saved_pk=class_obj|saved_class_id:user %}
+      {% if saved_pk %}
+        <form method="post" action="{% url 'saved-class-detail' saved_pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="_method" value="DELETE" />
+          <button type="submit" class="bookmark-btn is-bookmarked" aria-label="북마크 취소">
+            <img class="icon icon-bookmark-fill" src="{% static 'dashboard/icons/icon=bookmark-fill.png' %}" alt="" />
+          </button>
+        </form>
+      {% else %}
+        <form method="post" action="{% url 'saved-class-list' %}">
+          {% csrf_token %}
+          <input type="hidden" name="class_id" value="{{ class_obj.pk }}" />
+          <button type="submit" class="bookmark-btn" aria-label="북마크">
+            <img class="icon icon-bookmark-line" src="{% static 'dashboard/icons/icon=bookmark-line.png' %}" alt="" />
+          </button>
+        </form>
+      {% endif %}
+    {% endwith %}
+  </header>
+
+  <div class="detail-hero-info">
+    <div class="tag-row">
+      <span class="tag-chip">{{ class_obj.sport }}</span>
+      <span class="tag-chip">{{ class_obj.level }}</span>
+      {% if '여성' in class_obj.title %}
+        <span class="tag-chip">여성 전용</span>
+      {% else %}
+        <span class="tag-chip">{{ class_obj.get_status_display }}</span>
+      {% endif %}
+    </div>
+    <h2 class="detail-title">{{ class_obj.title }}</h2>
+    <p class="detail-desc">{{ class_obj.one_line_intro }}</p>
+  </div>
+</div>
+{% endwith %}

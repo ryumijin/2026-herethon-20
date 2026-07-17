@@ -1,0 +1,35 @@
+{% load static %}
+<div class="profile-edit-overlay" id="coach-profile-overlay">
+  <header class="simple-header">
+    <button type="button" class="icon-btn" id="coachProfileCloseBtn" aria-label="뒤로가기">
+      <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
+    </button>
+    <h1>코치 프로필</h1>
+  </header>
+  <div class="form-content">
+    {% with verification=class_obj.host.athlete_verification %}
+      {% if verification %}
+        <div class="status-info-card">
+          <div class="status-info-row">
+            <span class="label">인증 종목</span>
+            <span class="value">{{ verification.sport }}</span>
+          </div>
+          <div class="status-info-row">
+            <span class="label">소속</span>
+            <span class="value">{{ verification.organization|default:"-" }}</span>
+          </div>
+          <div class="status-info-row">
+            <span class="label">활동 기간</span>
+            <span class="value">{{ verification.career_period }}</span>
+          </div>
+        </div>
+        <section class="detail-section">
+          <h3>주요 경력</h3>
+          <p>{{ verification.career_description|linebreaksbr }}</p>
+        </section>
+      {% else %}
+        <p class="status-note">등록된 선수 경력 정보가 없습니다.</p>
+      {% endif %}
+    {% endwith %}
+  </div>
+</div>

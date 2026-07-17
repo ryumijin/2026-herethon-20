@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}예약 상세{% endblock %}
+{% block header %}
+{% url 'class-detail' reservation.class_obj.pk as back_url %}
+{% include 'components/simple_header.html' with title="예약 상세" back_url=back_url %}
+{% endblock %}
+{% block content %}
+<div class="detail-content">
+  <section class="detail-section" style="padding-top:20px;">
+    <h3>{{ reservation.class_obj.title }}</h3>
+    <div class="info-list">
+      <div class="info-item">
+        <div class="info-label"><img class="icon icon-calendar" src="{% static 'dashboard/icons/icon=calendar-line.png' %}" alt="" />일정</div>
+        <div class="info-value">{{ reservation.schedule.start_time|date:"Y년 n월 j일 H:i" }}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label"><img class="icon icon-star" src="{% static 'dashboard/icons/icon=star.png' %}" alt="" />상태</div>
+        <div class="info-value">{{ reservation.get_status_display }}</div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block footer %}
+<div class="status-footer">
+  <form method="post" action="{% url 'reservation-cancel' reservation.pk %}" style="display:contents;">
+    {% csrf_token %}
+    <button type="submit" class="btn-secondary" style="width:100%; color:var(--accent); border-color:var(--accent);">예약 취소</button>
+  </form>
+</div>
+{% endblock %}

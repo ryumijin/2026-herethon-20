@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load text_filters %}
+{% block title %}{{ class_obj.title }}{% endblock %}
+{% block page_body_class %} detail-body{% endblock %}
+
+{% block header %}
+{% if editing %}
+  {% url 'class-detail' class_obj.pk as back_url %}
+  {% include 'components/simple_header.html' with title="클래스 정보 수정" back_url=back_url %}
+{% elif request.GET.manage == '1' %}
+  {% if user == class_obj.host or user.is_staff %}
+    {% url 'class-mine' as back_url %}
+    {% include 'components/simple_header.html' with title="클래스 관리" back_url=back_url %}
+  {% else %}
+    {% include 'classes/_detail_hero.html' %}
+  {% endif %}
+{% else %}
+  {% include 'classes/_detail_hero.html' %}
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if editing %}
+  <div class="form-content">
+    <form method="post">
+      {% csrf_token %}
+      {% include 'components/form_fields.html' with form=form %}
+      {% if form.non_field_errors %}
+        <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+      <button type="submit" class="btn-primary" style="width:100%;">저장</button>
+    </form>
+    {% if user == class_obj.host or user.is_staff %}
+      <form method="post" action="{% url 'class-delete' class_obj.pk %}" style="margin-top:12px;" onsubmit="return confirm('클래스를 삭제할까요?');">
+        {% csrf_token %}
+        <button type="submit" class="btn-secondary" style="width:100%; color:var(--accent); border-color:var(--accent);">클래스 삭제</button>
+      </form>
+    {% endif %}
+  </div>
+{% elif request.GET.manage == '1' %}
+  {% if user == class_obj.host or user.is_staff %}
+    <div class="manage-content">
+      <span class="badge-status">{% if class_obj.status == 'OPEN' %}진행 중{% else %}{{ class_obj.get_status_display }}{% endif %}</span>
+      <h2 class="manage-title">{{ class_obj.title }}</h2>
+
+      {% with schedule=class_obj.schedules.first %}
+        <div class="manage-info-row">
+          <img class="icon" src="{% static 'dashboard/icons/icon=calendar-line.png' %}" alt="" />
+          <span class="value">
+            {% if schedule %}
+              {{ schedule.start_time|date:"Y년 n월 j일" }} – {{ schedule.end_time|date:"n월 j일" }}<br />
+              매주 {{ schedule.start_time|weekday_kr }} {{ schedule.start_time|date:"A g:i" }} – {{ schedule.end_time|date:"A g:i" }} (총 {{ schedule|weeks_count }}회)
+            {% else %}
+              등록된 일정이 없습니다.
+            {% endif %}
+          </span>
+        </div>
+        <div class="manage-info-row">
+          <img class="icon" src="{% static 'dashboard/icons/icon=location-line.png' %}" alt="" />
+          <span class="value">{{ class_obj.location }}</span>
+        </div>
+        <div class="manage-info-row">
+          <img class="icon" src="{% static 'dashboard/icons/icon=group.png' %}" alt="" />
+          <span class="value">{{ schedule.current_participants|default:0 }}/{{ class_obj.capacity }}명</span>
+        </div>
+
+        {% if schedule %}
+          <div class="next-class-card">
+            <div class="next-class-label">다음 수업</div>
+            <div class="next-class-title">
+              {% if '::' in class_obj.curriculum %}
+                {{ class_obj.curriculum|split:'###GOAL###'|first|split:'||'|first|split:'::'|first }}
+              {% else %}
+                {{ class_obj.title }}
+              {% endif %}
+            </div>
+            <div class="next-class-meta">
+              <img class="icon" src="{% static 'dashboard/icons/icon=calendar-line.png' %}" alt="" />
+              {{ schedule.start_time|date:"n/j" }}({{ schedule.start_time|weekday_kr|slice:":1" }}) {{ schedule.start_time|date:"A g:i" }}
+            </div>
+            <a class="attend-check-btn" href="{% url 'class-attendance' class_obj.pk %}">출석 체크하기</a>
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="section-label manage-menu-label">관리 메뉴</div>
+      <div class="mypage-list">
+        <a class="mypage-list-item" href="{% url 'class-reservations' class_obj.pk %}">
+          <span class="label">참여자 관리</span>
+          <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+        </a>
+        <a class="mypage-list-item" href="{% url 'notice-list' %}?class_id={{ class_obj.pk }}">
+          <span class="label">공지 관리</span>
+          <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+        </a>
+        <a class="mypage-list-item" href="{% url 'class-list' %}?edit={{ class_obj.pk }}">
+          <span class="label">클래스 정보 수정</span>
+          <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+        </a>
+      </div>
+    </div>
+  {% else %}
+    {% include 'classes/_detail_content.html' %}
+  {% endif %}
+{% else %}
+  {% include 'classes/_detail_content.html' %}
+{% endif %}
+{% endblock %}
+
+{% block footer %}
+{% if not editing and request.GET.manage != '1' %}
+  <div class="detail-footer">
+    {% with schedule=class_obj.schedules.first %}
+      {% with weeks=schedule|weeks_count %}
+        <div class="price-block">
+          <div class="price-per">회당 <strong>{{ class_obj.price }}원</strong></div>
+          <div class="price-total">{{ weeks }}주 과정 · 총 {{ weeks }}회 {{ class_obj.price|mul:weeks }}원</div>
+        </div>
+        {% if schedule and user.is_authenticated and class_obj.status == 'OPEN' and user != class_obj.host %}
+          {% if is_reserved %}
+            <button type="button" class="apply-btn" disabled>신청된 클래스</button>
+          {% elif schedule.current_participants >= schedule.max_participants %}
+            <button type="button" class="apply-btn" disabled>신청마감</button>
+          {% else %}
+            <form method="post" action="{% url 'reservation-list' %}" style="display:contents;">
+              {% csrf_token %}
+              <input type="hidden" name="schedule_id" value="{{ schedule.pk }}" />
+              <button type="submit" class="apply-btn">신청하기</button>
+            </form>
+          {% endif %}
+        {% else %}
+          <button type="button" class="apply-btn" disabled>신청하기</button>
+        {% endif %}
+      {% endwith %}
+    {% endwith %}
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block bottom_nav %}{% if not editing %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block extra_scripts %}
+{% if request.GET.manage == '1' and not class_obj.schedules.exists and user == class_obj.host %}
+<script>
+  (function () {
+    var raw = null;
+    try {
+      raw = sessionStorage.getItem("pendingSchedule");
+    } catch (e) {
+      raw = null;
+    }
+    if (!raw) return;
+    var data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {
+      return;
+    }
+    if (!data || data.classTitle !== "{{ class_obj.title|escapejs }}") return;
+
+    var body = new URLSearchParams();
+    body.set("csrfmiddlewaretoken", "{{ csrf_token }}");
+    body.set("class_id", "{{ class_obj.pk }}");
+    body.set("start_time", data.startTime);
+    body.set("end_time", data.endTime);
+    body.set("max_participants", data.maxParticipants);
+
+    fetch("{% url 'class-schedule-list' %}", {
+      method: "POST",
+      body: body,
+      credentials: "same-origin",
+      keepalive: true,
+    }).then(function () {
+      try {
+        sessionStorage.removeItem("pendingSchedule");
+      } catch (e) {}
+      window.location.reload();
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

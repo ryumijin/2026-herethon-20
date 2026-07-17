@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}북마크한 클래스{% endblock %}
+{% block header %}
+{% url 'me' as back_url %}
+{% include 'components/simple_header.html' with title="북마크한 클래스" back_url=back_url %}
+{% endblock %}
+{% block content %}
+<div class="plain-list">
+  {% for item in saved_classes %}
+    <div class="plain-list-item" style="display:flex; align-items:center; justify-content:space-between;">
+      <a href="{% url 'class-detail' item.class_obj.pk %}" style="text-decoration:none; color:inherit;">
+        <div class="plain-list-title">{{ item.class_obj.title }}</div>
+        <div class="plain-list-meta">{{ item.class_obj.sport }} · {{ item.class_obj.location }}</div>
+      </a>
+      <form method="post" action="{% url 'saved-class-detail' item.pk %}">
+        {% csrf_token %}
+        <button type="submit" name="_method" value="DELETE" class="notice-more-btn" aria-label="북마크 취소">
+          <img src="{% static 'dashboard/icons/icon=close-medium-line.png' %}" alt="" />
+        </button>
+      </form>
+    </div>
+  {% empty %}
+    <p class="empty-state">북마크한 클래스가 없어요.</p>
+  {% endfor %}
+</div>
+{% endblock %}

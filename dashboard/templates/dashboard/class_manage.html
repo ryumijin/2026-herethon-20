@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class · 클래스 관리</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="simple-header">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="my_classes.html">
+        <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
+      </button>
+      <h1>클래스 관리</h1>
+    </header>
+
+    <div class="page-body">
+      <div class="manage-content">
+        <span class="badge-status">진행 중</span>
+        <h2 class="manage-title">자유형 자세 교정반</h2>
+
+        <div class="manage-info-row">
+          <img class="icon" src="../../static/dashboard/icons/icon=calendar-line.png" alt="" />
+          <span class="value">2026년 7월 24일 – 8월 14일<br />매주 금요일 오후 8:00 – 9:00 (총 4회)</span>
+        </div>
+        <div class="manage-info-row">
+          <img class="icon" src="../../static/dashboard/icons/icon=location-line.png" alt="" />
+          <span class="value">마포아트센터 수영장</span>
+        </div>
+        <div class="manage-info-row">
+          <img class="icon" src="../../static/dashboard/icons/icon=group.png" alt="" />
+          <span class="value">5/5명</span>
+        </div>
+
+        <div class="next-class-card">
+          <div class="next-class-label">다음 수업</div>
+          <div class="next-class-title">1회차 · 현재 자세 점검</div>
+          <div class="next-class-meta">
+            <img class="icon" src="../../static/dashboard/icons/icon=calendar-line.png" alt="" />
+            7/24(금) 오후 8:00
+          </div>
+          <button class="attend-check-btn">출석 체크하기</button>
+        </div>
+
+        <div class="section-label manage-menu-label">관리 메뉴</div>
+        <div class="mypage-list">
+          <button class="mypage-list-item" data-href="class_participants.html">
+            <span class="label">참여자 관리</span>
+            <img class="icon icon-right" src="../../static/dashboard/icons/icon=right-line.png" alt="" />
+          </button>
+          <button class="mypage-list-item" data-href="class_notices.html">
+            <span class="label">공지 관리</span>
+            <img class="icon icon-right" src="../../static/dashboard/icons/icon=right-line.png" alt="" />
+          </button>
+          <button class="mypage-list-item">
+            <span class="label">클래스 정보 수정</span>
+            <img class="icon icon-right" src="../../static/dashboard/icons/icon=right-line.png" alt="" />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <nav class="bottom-nav">
+      <button class="nav-item">
+        <img class="icon icon-home-line" src="../../static/dashboard/icons/icon=home-line.png" alt="" />
+        Home
+      </button>
+      <button class="nav-item active">
+        <img class="icon icon-class-fill" src="../../static/dashboard/icons/icon=class-fill.png" alt="" />
+        Class
+      </button>
+      <button class="nav-item" data-href="mypage_before.html">
+        <img class="icon icon-mypage-line" src="../../static/dashboard/icons/icon=mypage-line.png" alt="" />
+        My
+      </button>
+    </nav>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

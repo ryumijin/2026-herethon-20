@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class · 주소 검색</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 뒤에 깔리는 운영 정보 작성 화면 (dimmed) -->
+    <div class="status-bar"></div>
+    <header class="simple-header">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" tabindex="-1">
+        <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
+      </button>
+      <h1>운영 정보 작성</h1>
+    </header>
+    <div class="form-progress"><div class="form-progress-fill" style="width: 65%"></div></div>
+
+    <button class="scrim" aria-label="닫기"></button>
+
+    <!-- 주소 검색 바텀시트 -->
+    <div class="address-sheet">
+      <span class="sheet-handle"></span>
+
+      <div class="address-search-bar">
+        <img src="../../static/dashboard/icons/icon=search.png" alt="" />
+        <input type="text" value="수영장" />
+      </div>
+      <p class="address-warning">*제휴 장소가 아닌 곳은 예약 가능 여부와 대관료를 직접 확인해야 해요.</p>
+
+      <div class="address-result-list">
+        <button class="address-result-item" data-address="서울 영등포구 여의도동 82-3" data-name="여의도 한강공원 수영장">
+          <div class="result-title-row">
+            <span class="result-title">여의도 한강공원 수영장</span>
+            <span class="badge-partner">제휴</span>
+          </div>
+          <div class="result-addr">서울 영등포구 여의도동 82-3</div>
+        </button>
+
+        <button class="address-result-item" data-address="서울 서대문구 백련사길 39" data-name="서대문문화체육회관 수영장">
+          <div class="result-title-row">
+            <span class="result-title">서대문문화체육회관 수영장</span>
+          </div>
+          <div class="result-addr">서울 서대문구 백련사길 39</div>
+        </button>
+
+        <button class="address-result-item" data-address="서울 마포구 대흥로 20길 8" data-name="마포아트센터 수영장">
+          <div class="result-title-row">
+            <span class="result-title">마포아트센터 수영장</span>
+            <span class="badge-partner">제휴</span>
+          </div>
+          <div class="result-addr">서울 마포구 대흥로 20길 8</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

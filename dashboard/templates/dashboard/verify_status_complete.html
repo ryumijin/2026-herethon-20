@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mypage · 인증 상태 확인 (완료)</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="simple-header">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="mypage_before.html">
+        <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
+      </button>
+      <h1>선수 인증</h1>
+    </header>
+
+    <div class="page-body">
+      <div class="status-content">
+        <span class="status-icon-wrap"><img src="../../static/dashboard/icons/icon=checks.png" alt="" /></span>
+        <h2 class="status-title">선수 인증이 완료되었어요</h2>
+        <p class="status-desc">이제 선수 경험을 바탕으로<br />나만의 운동 클래스를 만들 수 있어요.</p>
+
+        <div class="status-info-card">
+          <div class="status-info-row">
+            <span class="label">인증 종목</span>
+            <span class="value">수영</span>
+          </div>
+          <div class="status-info-row">
+            <span class="label">인증 완료일</span>
+            <span class="value">2026년 7월 14일</span>
+          </div>
+        </div>
+
+        <div class="status-highlight-box">
+          클래스를 개설하기 전에 참여자에게 보여줄 선수 경력과 코치 소개를 확인해 주세요.
+          <button class="status-link-btn">선수 프로필 수정하기 &gt;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-footer two-btn">
+      <button class="btn-secondary" data-href="mypage_before.html">홈으로</button>
+      <button class="verify-start-btn" data-href="class_create_intent.html">
+        <img src="../../static/dashboard/icons/icon=add.png" alt="" />
+        클래스 만들기
+      </button>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

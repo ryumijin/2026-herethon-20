@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class · 공지 작성</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="simple-header">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="class_notices.html">
+        <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
+      </button>
+      <h1>공지 관리</h1>
+    </header>
+
+    <div class="page-body">
+      <div class="form-content">
+        <div class="form-field">
+          <div class="form-field-label">공지 제목</div>
+          <input class="text-input" id="noticeTitleInput" type="text" placeholder="공지 제목을 입력해 주세요." />
+        </div>
+
+        <div class="form-field">
+          <div class="form-field-label">공지 내용</div>
+          <textarea class="textarea-input notice-body-input" id="noticeBodyInput" rows="8" placeholder="참여자에게 전달할 내용을 입력해 주세요."></textarea>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button class="btn-primary" id="noticeSubmitBtn">등록하기</button>
+      </div>
+    </div>
+
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

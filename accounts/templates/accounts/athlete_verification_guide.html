@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}선수 인증 안내{% endblock %}
+{% block header %}
+<header class="verify-header">
+  <a class="icon-btn back-btn" href="{% url 'me' %}" aria-label="뒤로가기">
+    <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
+  </a>
+</header>
+{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+<div class="verify-content">
+  <img class="pose-grid-image" src="{% static 'dashboard/icons/선수인증그림.png' %}" alt="" />
+
+  <h2 class="verify-title">선수 경험을 인증하고<br />클래스를 열어보세요.</h2>
+
+  <div class="verify-info-group">
+    <div class="verify-info-label">인증을 완료하면</div>
+    <ul class="verify-info-list">
+      <li>클래스를 직접 개설할 수 있어요.</li>
+      <li>선수 경력을 프로필에 표시할 수 있어요.</li>
+    </ul>
+  </div>
+
+  <div class="verify-info-group">
+    <div class="verify-info-label">인증을 위해 준비해주세요</div>
+    <ul class="verify-info-list">
+      <li>활동 종목과 활동 기간</li>
+      <li>소속팀 또는 학교</li>
+      <li>선수 경력을 확인할 수 있는 자료</li>
+    </ul>
+  </div>
+
+  <a class="verify-start-btn" href="{% url 'athlete-verification' %}">선수 인증 시작하기</a>
+</div>
+{% endblock %}

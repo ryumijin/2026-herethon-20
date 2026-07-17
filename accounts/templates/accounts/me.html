@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Mypage{% endblock %}
+{% block header %}
+<header class="app-header">
+  <h1>Mypage</h1>
+</header>
+{% endblock %}
+{% block content %}
+<div class="mypage-content">
+  <!-- 기본 프로필 -->
+  <div class="profile-orbit">
+    <img class="track-img" src="{% static 'dashboard/icons/마이페이지.png' %}" alt="" />
+    {% if user.profile_image %}
+      <img class="avatar-circle" src="{{ user.profile_image }}" alt="" />
+    {% else %}
+      <img class="avatar-circle" src="{% static 'dashboard/icons/마이페이지 프로필.png' %}" alt="" />
+    {% endif %}
+    <div class="profile-info">
+      <div class="profile-name">{{ user.nickname }}</div>
+      <div class="profile-location">{{ user.region|default:"활동 지역 미설정" }}</div>
+      <a href="#profile-edit-form" class="profile-edit-btn">프로필 수정</a>
+    </div>
+  </div>
+</div>
+
+<!-- 메뉴 리스트 -->
+<div class="mypage-list">
+  <a class="mypage-list-item" href="{% url 'reservation-list' %}">
+    <span class="label">예약한 클래스</span>
+    <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+  </a>
+  {% if user.athlete_verification %}
+    <a class="mypage-list-item" href="{% url 'athlete-verification' %}">
+      <span class="label">선수 인증하기</span>
+      <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+    </a>
+  {% else %}
+    <a class="mypage-list-item" href="{% url 'athlete-verification-guide' %}">
+      <span class="label">선수 인증하기</span>
+      <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+    </a>
+  {% endif %}
+  <a class="mypage-list-item" href="{% url 'class-list' %}?saved=1">
+    <span class="label">북마크한 클래스</span>
+    <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
+  </a>
+</div>
+
+<a class="logout-btn" href="{% url 'logout' %}">로그아웃</a>
+{% endblock %}
+
+{% block footer %}
+<!-- 프로필 수정 페이지 (오버레이) -->
+<div class="profile-edit-overlay" id="profile-edit-form">
+  <header class="simple-header">
+    {% if request.GET.next == 'athlete-verification' %}
+      <a class="icon-btn" id="profileEditCloseBtn" href="{% url 'athlete-verification' %}" aria-label="뒤로가기">
+        <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
+      </a>
+    {% else %}
+      <button type="button" class="icon-btn" id="profileEditCloseBtn" aria-label="뒤로가기">
+        <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
+      </button>
+    {% endif %}
+    <h1>프로필 수정</h1>
+  </header>
+  <div class="form-content">
+    <form method="post">
+      {% csrf_token %}
+      {% include 'components/form_fields.html' with form=form %}
+      <button type="submit" class="btn-primary" style="width:100%;">저장</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

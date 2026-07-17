@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}출석 수정{% endblock %}
+{% block header %}
+{% url 'attendance-list' as back_url %}
+{% include 'components/simple_header.html' with title="출석 수정" back_url=back_url %}
+{% endblock %}
+{% block content %}
+<div class="form-content">
+  <h2 class="form-section-title">{{ attendance.reservation.user.nickname }}</h2>
+  <p class="status-desc" style="margin-bottom:20px;">{{ attendance.reservation.class_obj.title }}</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'components/form_fields.html' with form=form %}
+    <button type="submit" class="btn-primary" style="width:100%;">저장</button>
+  </form>
+  <form method="post" style="margin-top:10px;" onsubmit="return confirm('삭제할까요?');">
+    {% csrf_token %}
+    <button type="submit" name="_method" value="DELETE" class="btn-secondary" style="width:100%; color:var(--accent); border-color:var(--accent);">삭제</button>
+  </form>
+</div>
+{% endblock %}

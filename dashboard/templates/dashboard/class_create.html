@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class · 기본 정보 작성</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="simple-header">
+      <button class="icon-btn back-btn" aria-label="뒤로가기" data-fallback="class_create_intent.html">
+        <img class="icon icon-left" src="../../static/dashboard/icons/icon=left-line.png" alt="" />
+      </button>
+      <h1>기본 정보 작성</h1>
+    </header>
+    <div class="form-progress"><div class="form-progress-fill" style="width: 50%"></div></div>
+
+    <div class="page-body">
+      <div class="form-content">
+        <h2 class="form-section-title">기본 정보</h2>
+
+        <!-- 대표 이미지 -->
+        <div class="form-field">
+          <div class="form-field-label">대표 이미지</div>
+          <button class="upload-box" type="button">
+            <span class="upload-icon-circle">
+              <img src="../../static/dashboard/icons/icon=pic-line.png" alt="" />
+            </span>
+            <span class="upload-title">이미지 등록</span>
+            <span class="upload-hint">수업을 이해할 수 있는 대표 사진을 추가해 주세요.</span>
+          </button>
+        </div>
+
+        <!-- 종목 -->
+        <div class="form-field select-group">
+          <div class="form-field-label">종목</div>
+          <div class="select-field">
+            <span class="select-value" id="sportValue">축구</span>
+            <input class="select-value-input" type="text" placeholder="종목명을 입력해 주세요." />
+            <button class="select-toggle" type="button" aria-label="종목 선택">
+              <img class="icon icon-down" src="../../static/dashboard/icons/icon=down-line.png" alt="" />
+            </button>
+          </div>
+          <div class="select-dropdown">
+            <button class="select-option is-selected" data-value="축구" type="button">
+              축구
+              <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+            </button>
+            <button class="select-option" data-value="야구" type="button">
+              야구
+              <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+            </button>
+            <button class="select-option" data-value="농구" type="button">
+              농구
+              <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+            </button>
+            <button class="select-option" data-value="수영" type="button">
+              수영
+              <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+            </button>
+            <button class="select-option" data-value="배드민턴" type="button">
+              배드민턴
+              <img class="icon-check" src="../../static/dashboard/icons/icon=check-line.png" alt="" />
+            </button>
+          </div>
+        </div>
+
+        <!-- 클래스명 -->
+        <div class="form-field">
+          <div class="form-field-label">
+            클래스명
+            <span class="form-field-counter"><span class="char-count">0</span>/30</span>
+          </div>
+          <input class="text-input" id="classNameInput" type="text" maxlength="30" placeholder="클래스명을 입력해 주세요." />
+        </div>
+
+        <!-- 한 줄 소개 -->
+        <div class="form-field">
+          <div class="form-field-label">
+            한 줄 소개
+            <span class="form-field-counter"><span class="char-count">0</span>/50</span>
+          </div>
+          <textarea class="textarea-input" maxlength="50" rows="2" placeholder="클래스의 한 줄 소개를 작성해 주세요."></textarea>
+        </div>
+
+        <!-- 난이도 -->
+        <div class="form-field">
+          <div class="form-field-label">난이도</div>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="level" value="입문" />
+              <span>입문</span>
+            </label>
+
+            <label class="radio-option">
+              <input type="radio" name="level" value="중급" checked />
+              <span>중급</span>
+            </label>
+            <div class="radio-detail is-visible">
+              <input class="text-input" type="text" placeholder="상세한 참여 조건을 적어주세요. (선택)" />
+            </div>
+
+            <label class="radio-option">
+              <input type="radio" name="level" value="고급" />
+              <span>고급</span>
+            </label>
+          </div>
+        </div>
+
+        <h2 class="form-section-title">상세 정보</h2>
+
+        <!-- 클래스 소개 -->
+        <div class="form-field">
+          <div class="form-field-label">클래스 소개</div>
+          <textarea class="textarea-input" rows="3" placeholder="클래스 소개를 구체적으로 작성해 주세요."></textarea>
+        </div>
+
+        <!-- 수업 목표 -->
+        <div class="form-field">
+          <div class="form-field-label">수업 목표</div>
+          <textarea class="textarea-input" id="classGoalInput" rows="2" placeholder="수업 목표를 작성해 주세요."></textarea>
+        </div>
+
+        <!-- 커리큘럼 -->
+        <div class="form-field">
+          <div class="form-field-label">커리큘럼</div>
+
+          <div class="curriculum-list curriculum-form-list">
+            <div class="curriculum-form-item">
+              <div class="curriculum-form-row">
+                <span class="index-label">1회차 ·</span>
+                <input class="text-input" type="text" value="현재 자세 점검" />
+              </div>
+              <textarea class="textarea-input" rows="2">자유형 25m를 기준으로 호흡, 팔동작, 발차기 문제를 확인합니다.</textarea>
+            </div>
+
+            <div class="curriculum-form-item">
+              <div class="curriculum-form-row">
+                <span class="index-label">2회차 ·</span>
+                <input class="text-input" type="text" value="호흡과 롤링 교정" />
+                <button class="curriculum-remove-btn" aria-label="삭제">
+                  <img src="../../static/dashboard/icons/icon=minus-circle-line.png" alt="" />
+                </button>
+              </div>
+              <textarea class="textarea-input" rows="2">고개를 과하게 들지 않고 몸의 회전으로 호흡하는 방법을 연습합니다.</textarea>
+            </div>
+
+            <div class="curriculum-form-item">
+              <div class="curriculum-form-row">
+                <span class="index-label">3회차 ·</span>
+                <input class="text-input" type="text" value="팔 궤적과 추진력" />
+                <button class="curriculum-remove-btn" aria-label="삭제">
+                  <img src="../../static/dashboard/icons/icon=minus-circle-line.png" alt="" />
+                </button>
+              </div>
+              <textarea class="textarea-input" rows="2">물잡기, 당기기, 밀기 동작을 나누어 자유형 팔동작을 교정합니다.</textarea>
+            </div>
+
+            <div class="curriculum-form-item">
+              <div class="curriculum-form-row">
+                <span class="index-label">4회차 ·</span>
+                <input class="text-input" type="text" value="50m 연결 연습" />
+                <button class="curriculum-remove-btn" aria-label="삭제">
+                  <img src="../../static/dashboard/icons/icon=minus-circle-line.png" alt="" />
+                </button>
+              </div>
+              <textarea class="textarea-input" rows="2">교정한 자세를 유지하며 50m 자유형을 안정적으로 완주합니다.</textarea>
+            </div>
+          </div>
+
+          <button class="add-curriculum-btn" type="button">
+            <img src="../../static/dashboard/icons/icon=add-circle.png" alt="" />
+          </button>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button class="btn-secondary">임시저장</button>
+        <button class="btn-primary" id="basicInfoNextBtn" data-href="class_create_schedule.html">다음</button>
+      </div>
+    </div>
+
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

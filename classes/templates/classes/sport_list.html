@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}종목{% endblock %}
+{% block header %}
+{% url 'class-list' as back_url %}
+{% include 'components/simple_header.html' with title="종목" back_url=back_url %}
+{% endblock %}
+{% block content %}
+<form method="get" class="address-search-bar" style="margin: 16px 20px;">
+  <img src="{% static 'dashboard/icons/icon=search.png' %}" alt="" />
+  <input type="text" name="q" value="{{ request.GET.q }}" placeholder="종목 검색" />
+</form>
+
+<div class="plain-list">
+  {% for sport in sports %}
+    <a class="plain-list-item" href="{% url 'sport-detail' sport.pk %}">
+      <div class="plain-list-title">{{ sport.name }}</div>
+    </a>
+  {% empty %}
+    <p class="empty-state">등록된 종목이 없어요.</p>
+  {% endfor %}
+</div>
+
+{% if user.is_staff %}
+  <div class="form-content">
+    <h2 class="form-section-title">종목 등록</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% include 'components/form_fields.html' with form=form %}
+      <button type="submit" class="btn-primary" style="width:100%;">등록</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

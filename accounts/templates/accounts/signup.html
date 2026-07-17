@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}회원가입{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+<div class="form-content">
+  <h2 class="form-section-title">회원가입</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'components/form_fields.html' with form=form exclude='region' %}
+
+    <div class="form-field">
+      <label class="form-field-label" for="{{ form.region.id_for_label }}">활동 지역</label>
+      <div class="location-search-box" id="signupRegionTrigger" role="button" tabindex="0" aria-label="활동 지역 선택" style="cursor:pointer;{% if form.region.errors %} border-color:var(--accent);{% endif %}">
+        {{ form.region }}
+        <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" style="flex:none;" />
+      </div>
+      {% if form.region.errors %}<p class="field-error">{{ form.region.errors|join:', ' }}</p>{% endif %}
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="form-error-box">{{ form.non_field_errors|join:', ' }}</div>
+    {% endif %}
+    <button type="submit" class="btn-primary" style="width:100%;">가입하기</button>
+  </form>
+  <p style="margin-top:16px; text-align:center; font-size:13px; color:var(--text-secondary);">
+    이미 계정이 있으신가요?
+    <a href="{% url 'login' %}" style="color:var(--accent); font-weight:700; text-decoration:none;">로그인</a>
+  </p>
+</div>
+
+<button type="button" class="form-overlay-scrim" id="signupRegionScrim" aria-label="닫기" style="display:none;"></button>
+<div class="address-sheet" id="signupRegionSheet" style="display:none;">
+  <span class="sheet-handle"></span>
+  <div class="address-search-bar">
+    <img src="{% static 'dashboard/icons/icon=search.png' %}" alt="" />
+    <input type="text" id="signupRegionSearchInput" placeholder="지역을 검색해 보세요." />
+  </div>
+  <div class="address-result-list" id="signupRegionResultList">
+    {% for city in region_choices %}
+      <button type="button" class="venue-result-item" data-name="{{ city }}">
+        <div class="result-title-row">
+          <span class="result-title">{{ city }}</span>
+        </div>
+      </button>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

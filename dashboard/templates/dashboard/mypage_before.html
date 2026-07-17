@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mypage · 선수 인증 전</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="app-header">
+      <h1>Mypage</h1>
+      <div class="header-actions">
+        <button class="icon-btn" aria-label="설정">
+          <img class="icon icon-setting" src="../../static/dashboard/icons/icon=setting-line.png" alt="" />
+        </button>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="mypage-content">
+        <!-- 기본 프로필 -->
+        <div class="profile-orbit">
+          <img class="track-img" src="../../static/dashboard/icons/마이페이지.png" alt="" />
+          <img class="avatar-circle" src="../../static/dashboard/icons/마이페이지 프로필.png" alt="" />
+          <div class="profile-info">
+            <div class="profile-name">김지연</div>
+            <div class="profile-location">서울 서대문구</div>
+            <button class="profile-edit-btn">프로필 수정</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 메뉴 리스트 -->
+      <div class="mypage-list">
+        <button class="mypage-list-item" data-nav="예약한 클래스">
+          <span class="label">예약한 클래스</span>
+          <img class="icon icon-right" src="../../static/dashboard/icons/icon=right-line.png" alt="" />
+        </button>
+        <button class="mypage-list-item" data-nav="선수 인증하기" data-href="verify_intro.html">
+          <span class="label">선수 인증하기</span>
+          <img class="icon icon-right" src="../../static/dashboard/icons/icon=right-line.png" alt="" />
+        </button>
+        <button class="mypage-list-item" data-nav="북마크한 클래스">
+          <span class="label">북마크한 클래스</span>
+          <img class="icon icon-right" src="../../static/dashboard/icons/icon=right-line.png" alt="" />
+        </button>
+      </div>
+
+      <button class="logout-btn">로그아웃</button>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <nav class="bottom-nav">
+      <button class="nav-item">
+        <img class="icon icon-home-line" src="../../static/dashboard/icons/icon=home-line.png" alt="" />
+        Home
+      </button>
+      <button class="nav-item" data-href="class_before.html">
+        <img class="icon icon-class-line" src="../../static/dashboard/icons/icon=class-line.png" alt="" />
+        Class
+      </button>
+      <button class="nav-item active">
+        <img class="icon icon-mypage-fill" src="../../static/dashboard/icons/icon=mypage-fill.png" alt="" />
+        My
+      </button>
+    </nav>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

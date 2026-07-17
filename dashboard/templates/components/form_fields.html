@@ -1,0 +1,14 @@
+{% comment %}
+Usage: {% include 'components/form_fields.html' with form=form %}
+Optional: pass exclude='fieldname' or exclude='name1,name2' to skip one or more fields.
+{% endcomment %}
+{% for field in form %}
+  {% if not exclude or field.name not in exclude %}
+    <div class="form-field">
+      <label class="form-field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<p class="status-note">{{ field.help_text }}</p>{% endif %}
+      {% if field.errors %}<p class="field-error">{{ field.errors|join:', ' }}</p>{% endif %}
+    </div>
+  {% endif %}
+{% endfor %}

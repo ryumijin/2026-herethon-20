@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class · 선수 인증 전</title>
+<link rel="stylesheet" href="../../static/dashboard/css/class.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 상태바 -->
+    <div class="status-bar"></div>
+
+    <!-- 헤더 -->
+    <header class="app-header">
+      <h1>Class</h1>
+      <div class="header-actions">
+        <button class="icon-btn" aria-label="검색">
+          <img class="icon icon-search" src="../../static/dashboard/icons/icon=search.png" alt="" />
+        </button>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <!-- 모집 중인 클래스 -->
+      <div class="section-header">
+        <h2>모집 중인 클래스</h2>
+      </div>
+
+      <div class="filter-row">
+        <button class="filter-chip">종목 <img class="icon icon-down" src="../../static/dashboard/icons/icon=down-line.png" alt="" /></button>
+        <button class="filter-chip">지역 <img class="icon icon-down" src="../../static/dashboard/icons/icon=down-line.png" alt="" /></button>
+        <button class="filter-chip">일정 <img class="icon icon-down" src="../../static/dashboard/icons/icon=down-line.png" alt="" /></button>
+        <button class="filter-chip">난이도 <img class="icon icon-down" src="../../static/dashboard/icons/icon=down-line.png" alt="" /></button>
+      </div>
+
+      <div class="class-list">
+        <article class="class-card photo-1" data-title="퇴근 후 4주 농구 입문">
+          <button class="bookmark-btn" aria-label="북마크">
+            <img class="icon icon-bookmark-line" src="../../static/dashboard/icons/icon=bookmark-line.png" alt="" />
+            <img class="icon icon-bookmark-fill" src="../../static/dashboard/icons/icon=bookmark-fill.png" alt="" />
+          </button>
+          <div class="meta-row">
+            <span class="meta-item"><img class="icon icon-calendar" src="../../static/dashboard/icons/icon=calendar-line.png" alt="" />7/21 - 8/11</span>
+            <span class="meta-item"><img class="icon icon-location" src="../../static/dashboard/icons/icon=location-line.png" alt="" />서울 마포구</span>
+            <span class="meta-item"><img class="icon icon-group" src="../../static/dashboard/icons/icon=group.png" alt="" />3/8</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">퇴근 후 4주 농구 입문</div>
+            <div class="card-desc">드리블부터 슛까지, 처음 배우는 사람을 위한 저녁 농구 수업</div>
+            <div class="coach-row">
+              <img class="coach-avatar" src="../../static/dashboard/icons/수업 프로필.png" alt="" />
+              <span class="coach-name">서유진 코치</span>
+              <span class="coach-desc">전 여자프로농구 선수</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="class-card photo-2" data-title="처음 시작하는 여성 풋살 4주">
+          <button class="bookmark-btn" aria-label="북마크">
+            <img class="icon icon-bookmark-line" src="../../static/dashboard/icons/icon=bookmark-line.png" alt="" />
+            <img class="icon icon-bookmark-fill" src="../../static/dashboard/icons/icon=bookmark-fill.png" alt="" />
+          </button>
+          <div class="meta-row">
+            <span class="meta-item"><img class="icon icon-calendar" src="../../static/dashboard/icons/icon=calendar-line.png" alt="" />7/22 - 8/12</span>
+            <span class="meta-item"><img class="icon icon-location" src="../../static/dashboard/icons/icon=location-line.png" alt="" />서울 마포구</span>
+            <span class="meta-item"><img class="icon icon-group" src="../../static/dashboard/icons/icon=group.png" alt="" />8/12</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">처음 시작하는 여성 풋살 4주</div>
+            <div class="card-desc">공을 차본 적 없어도 함께 시작할 수 있는 여성 풋살 클래스</div>
+            <div class="coach-row">
+              <img class="coach-avatar" src="../../static/dashboard/icons/수업프로필2.png" alt="" />
+              <span class="coach-name">정다은 코치</span>
+              <span class="coach-desc">전 여자축구 국가대표</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="class-card photo-3" data-title="초보자를 위한 배드민턴 클래스">
+          <button class="bookmark-btn" aria-label="북마크">
+            <img class="icon icon-bookmark-line" src="../../static/dashboard/icons/icon=bookmark-line.png" alt="" />
+            <img class="icon icon-bookmark-fill" src="../../static/dashboard/icons/icon=bookmark-fill.png" alt="" />
+          </button>
+          <div class="meta-row">
+            <span class="meta-item"><img class="icon icon-calendar" src="../../static/dashboard/icons/icon=calendar-line.png" alt="" />7/20 - 8/10</span>
+            <span class="meta-item"><img class="icon icon-location" src="../../static/dashboard/icons/icon=location-line.png" alt="" />서울 서대문구</span>
+            <span class="meta-item"><img class="icon icon-group" src="../../static/dashboard/icons/icon=group.png" alt="" />4/8</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">초보자를 위한 배드민턴 클래스</div>
+            <div class="card-desc">라켓 잡는 법부터 차근차근 배우는 입문자 전용 클래스</div>
+            <div class="coach-row">
+              <span class="coach-avatar"></span>
+              <span class="coach-name">이하늘 코치</span>
+              <span class="coach-desc">전 배드민턴 실업팀 선수</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <nav class="bottom-nav">
+      <button class="nav-item">
+        <img class="icon icon-home-line" src="../../static/dashboard/icons/icon=home-line.png" alt="" />
+        Home
+      </button>
+      <button class="nav-item active">
+        <img class="icon icon-class-fill" src="../../static/dashboard/icons/icon=class-fill.png" alt="" />
+        Class
+      </button>
+      <button class="nav-item" data-href="mypage_before.html">
+        <img class="icon icon-mypage-line" src="../../static/dashboard/icons/icon=mypage-line.png" alt="" />
+        My
+      </button>
+    </nav>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="../../static/dashboard/js/class.js"></script>
+</body>
+</html>

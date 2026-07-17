@@ -1,0 +1,10 @@
+{% load static %}
+{% comment %}
+Usage: {% include 'components/simple_header.html' with title="제목" back_url=some_url %}
+{% endcomment %}
+<header class="simple-header">
+  <a class="icon-btn back-btn" href="{{ back_url }}" aria-label="뒤로가기">
+    <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
+  </a>
+  <h1>{{ title }}</h1>
+</header>
