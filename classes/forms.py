@@ -13,6 +13,10 @@ class ClassForm(forms.ModelForm):
     class Meta:
         model = Class
         exclude = ('host', 'created_at', 'updated_at')
+        widgets = {
+            'description': forms.Textarea(attrs={'class': 'textarea-input', 'rows': 4}),
+            'target': forms.TextInput(attrs={'placeholder': '예) 테니스를 처음 배우는 성인 누구나'}),
+        }
 
 
 class ClassImageForm(forms.ModelForm):

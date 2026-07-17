@@ -5,6 +5,21 @@ register = template.Library()
 _WEEKDAY_KR = ['월', '화', '수', '목', '금', '토', '일']
 
 
+@register.simple_tag(takes_context=True)
+def qs_replace(context, **kwargs):
+    """
+    현재 GET 쿼리스트링에서 kwargs로 넘긴 값만 바꾸고 나머지 필터는 그대로 유지한 채
+    '?a=1&b=2' 형태의 링크를 만들어준다. 값이 빈 문자열이면 그 파라미터는 제거한다.
+    """
+    query = context['request'].GET.copy()
+    for key, value in kwargs.items():
+        if value in (None, ''):
+            query.pop(key, None)
+        else:
+            query[key] = value
+    return '?' + query.urlencode()
+
+
 @register.filter
 def split(value, arg):
     if value is None:

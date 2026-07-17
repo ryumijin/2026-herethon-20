@@ -1,6 +1,18 @@
 (function () {
   "use strict";
 
+  // 클래스 개설/수정 폼의 상세정보·커리큘럼 입력창: 수동 리사이즈 대신 입력한 내용만큼 자동으로 높이 조절
+  function autoGrowTextarea(el) {
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  }
+  document.querySelectorAll("#id_description, .curriculum-desc-input").forEach(autoGrowTextarea);
+  document.addEventListener("input", function (e) {
+    if (e.target.matches && e.target.matches("#id_description, .curriculum-desc-input")) {
+      autoGrowTextarea(e.target);
+    }
+  });
+
   // 글자수 카운터 (실제 input/textarea의 maxlength 기준으로 실시간 반영)
   document.querySelectorAll(".char-count[data-count-for]").forEach(function (counter) {
     var input = document.getElementById(counter.dataset.countFor);
@@ -42,12 +54,68 @@
     });
   }
 
-  // 필터 칩 선택 토글 (종목 / 지역 / 일정 / 난이도)
-  document.querySelectorAll(".filter-chip").forEach(function (chip) {
+  // 필터 칩 선택 토글 - 클래스 목록의 종목/지역/일정/난이도 필터 트리거(버튼)만 해당하며,
+  // 바텀시트 안의 옵션 링크(<a class="filter-chip">)는 실제 이동이므로 건드리지 않는다.
+  document.querySelectorAll("button.filter-chip").forEach(function (chip) {
+    if (["sportFilterTrigger", "regionFilterTrigger", "scheduleFilterTrigger", "levelFilterTrigger"].indexOf(chip.id) !== -1) {
+      return;
+    }
     chip.addEventListener("click", function () {
       chip.classList.toggle("is-active");
     });
   });
+
+  // 클래스 목록: 종목/지역/일정/난이도 필터 바텀시트 열기/닫기(공용 스크림) + 지역 검색
+  (function () {
+    var scrim = document.getElementById("filterSheetScrim");
+    var sheets = {
+      sport: document.getElementById("sportSheet"),
+      region: document.getElementById("regionSheet"),
+      schedule: document.getElementById("scheduleSheet"),
+      level: document.getElementById("levelSheet"),
+    };
+    var triggers = {
+      sport: document.getElementById("sportFilterTrigger"),
+      region: document.getElementById("regionFilterTrigger"),
+      schedule: document.getElementById("scheduleFilterTrigger"),
+      level: document.getElementById("levelFilterTrigger"),
+    };
+    if (!scrim) return;
+
+    function closeAllSheets() {
+      Object.keys(sheets).forEach(function (key) {
+        if (sheets[key]) sheets[key].style.display = "none";
+      });
+      scrim.style.display = "none";
+    }
+    function openSheet(key) {
+      closeAllSheets();
+      if (sheets[key]) {
+        sheets[key].style.display = "flex";
+        scrim.style.display = "block";
+      }
+    }
+
+    Object.keys(triggers).forEach(function (key) {
+      if (triggers[key]) {
+        triggers[key].addEventListener("click", function () {
+          openSheet(key);
+        });
+      }
+    });
+    scrim.addEventListener("click", closeAllSheets);
+
+    var regionSearchInput = document.getElementById("regionSheetSearchInput");
+    if (regionSearchInput) {
+      regionSearchInput.addEventListener("input", function () {
+        var q = regionSearchInput.value.trim();
+        document.querySelectorAll("#regionResultList .venue-result-item").forEach(function (item) {
+          var match = !q || item.dataset.name.indexOf(q) !== -1;
+          item.style.display = match ? "block" : "none";
+        });
+      });
+    }
+  })();
 
   // 섹션 헤더 클릭 → 전체 목록으로 이동
   document.querySelectorAll(".section-header[data-href]").forEach(function (header) {

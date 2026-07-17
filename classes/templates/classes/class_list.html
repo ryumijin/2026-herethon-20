@@ -59,10 +59,10 @@
 </div>
 
 <div class="filter-row">
-  <button type="button" class="filter-chip">종목 <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
-  <button type="button" class="filter-chip">지역 <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
-  <button type="button" class="filter-chip">일정 <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
-  <button type="button" class="filter-chip">난이도 <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
+  <button type="button" class="filter-chip{% if selected_sport %} is-active{% endif %}" id="sportFilterTrigger">{{ selected_sport.name|default:"종목" }} <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
+  <button type="button" class="filter-chip{% if request.GET.region %} is-active{% endif %}" id="regionFilterTrigger">{{ request.GET.region|default:"지역" }} <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
+  <button type="button" class="filter-chip{% if request.GET.start_after %} is-active{% endif %}" id="scheduleFilterTrigger">{{ request.GET.start_after|default:"일정" }} <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
+  <button type="button" class="filter-chip{% if request.GET.level %} is-active{% endif %}" id="levelFilterTrigger">{{ request.GET.level|default:"난이도" }} <img class="icon icon-down" src="{% static 'dashboard/icons/icon=down-line.png' %}" alt="" /></button>
 </div>
 
 <form method="get" class="address-search-bar" id="classSearchBar" style="margin: 0 20px 18px;{% if not request.GET.q %} display:none;{% endif %}">
@@ -78,4 +78,75 @@
   {% endfor %}
 </div>
 {% endif %}
+{% endblock %}
+
+{% block footer %}
+<button type="button" class="form-overlay-scrim" id="filterSheetScrim" aria-label="닫기" style="display:none;"></button>
+
+<!-- 종목 필터 -->
+<div class="address-sheet is-compact" id="sportSheet" style="display:none;">
+  <span class="sheet-handle"></span>
+  <h3 class="filter-sheet-title">종목 선택</h3>
+  <div class="filter-chip-grid">
+    <a class="filter-chip{% if not selected_sport %} is-active{% endif %}" href="{% qs_replace sport='' %}">전체</a>
+    {% for sport in sports_all %}
+      <a class="filter-chip{% if selected_sport.pk == sport.pk %} is-active{% endif %}" href="{% qs_replace sport=sport.pk %}">{{ sport.name }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- 지역 필터 -->
+<div class="address-sheet" id="regionSheet" style="display:none;">
+  <span class="sheet-handle"></span>
+
+  <div class="address-search-bar">
+    <img src="{% static 'dashboard/icons/icon=search.png' %}" alt="" />
+    <input type="text" id="regionSheetSearchInput" placeholder="지역을 검색해 보세요." />
+  </div>
+
+  <div class="address-result-list" id="regionResultList">
+    <a class="venue-result-item" data-name="전체" href="{% qs_replace region='' %}">
+      <div class="result-title-row">
+        <span class="result-title">전체 지역</span>
+      </div>
+    </a>
+    {% for city in region_choices %}
+      <a class="venue-result-item{% if request.GET.region == city %} is-selected{% endif %}" data-name="{{ city }}" href="{% qs_replace region=city %}">
+        <div class="result-title-row">
+          <span class="result-title">{{ city }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- 일정 필터 -->
+<div class="address-sheet is-compact" id="scheduleSheet" style="display:none;">
+  <span class="sheet-handle"></span>
+  <h3 class="filter-sheet-title">시작일 이후 진행하는 클래스만 보기</h3>
+  <form method="get" class="filter-date-form">
+    {% for key, value in request.GET.items %}
+      {% if key != 'start_after' %}
+        <input type="hidden" name="{{ key }}" value="{{ value }}" />
+      {% endif %}
+    {% endfor %}
+    <input type="date" name="start_after" value="{{ request.GET.start_after }}" />
+    <button type="submit" class="btn-primary">적용</button>
+    {% if request.GET.start_after %}
+      <a class="filter-date-reset" href="{% qs_replace start_after='' %}">일정 필터 초기화</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- 난이도 필터 -->
+<div class="address-sheet is-compact" id="levelSheet" style="display:none;">
+  <span class="sheet-handle"></span>
+  <h3 class="filter-sheet-title">난이도 선택</h3>
+  <div class="filter-chip-grid">
+    <a class="filter-chip{% if not request.GET.level %} is-active{% endif %}" href="{% qs_replace level='' %}">전체</a>
+    {% for lv in level_choices %}
+      <a class="filter-chip{% if request.GET.level == lv %} is-active{% endif %}" href="{% qs_replace level=lv %}">{{ lv }}</a>
+    {% endfor %}
+  </div>
+</div>
 {% endblock %}

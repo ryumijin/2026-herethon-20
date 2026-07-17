@@ -28,7 +28,7 @@
 
     {% block bottom_nav %}
     <nav class="bottom-nav">
-      <a class="nav-item" href="{% url 'home' %}">
+      <a class="nav-item{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'home' %}">
         <img class="icon icon-home-line" src="{% static 'dashboard/icons/icon=home-line.png' %}" alt="" />
         Home
       </a>

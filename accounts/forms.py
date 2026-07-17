@@ -11,7 +11,7 @@ class SignupForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ('email', 'nickname', 'profile_image', 'region')
+        fields = ('email', 'nickname', 'region')
 
     def save(self, commit=True):
         user = super().save(commit=False)
