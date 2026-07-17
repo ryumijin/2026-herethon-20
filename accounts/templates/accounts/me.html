@@ -59,9 +59,15 @@
 <!-- 프로필 수정 페이지 (오버레이) -->
 <div class="profile-edit-overlay" id="profile-edit-form">
   <header class="simple-header">
-    <button type="button" class="icon-btn back-btn" id="profileEditCloseBtn" aria-label="뒤로가기">
-      <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
-    </button>
+    {% if request.GET.next == 'athlete-verification' %}
+      <a class="icon-btn back-btn" href="{% url 'athlete-verification' %}" aria-label="뒤로가기">
+        <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
+      </a>
+    {% else %}
+      <button type="button" class="icon-btn back-btn" id="profileEditCloseBtn" aria-label="뒤로가기">
+        <img class="icon icon-left" src="{% static 'dashboard/icons/icon=left-line.png' %}" alt="" />
+      </button>
+    {% endif %}
     <h1>프로필 수정</h1>
   </header>
   <div class="form-content">

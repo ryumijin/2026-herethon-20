@@ -20,26 +20,13 @@
       </div>
     </div>
   </section>
-
-  <section class="detail-section">
-    <h3>예약 상태 변경</h3>
-    <form method="post">
-      {% csrf_token %}
-      {% include 'components/form_fields.html' with form=form %}
-      <button type="submit" class="btn-primary" style="width:100%;">상태 저장</button>
-    </form>
-  </section>
 </div>
 {% endblock %}
 {% block footer %}
-<div class="status-footer two-btn">
+<div class="status-footer">
   <form method="post" action="{% url 'reservation-cancel' reservation.pk %}" style="display:contents;">
     {% csrf_token %}
     <button type="submit" class="btn-secondary" style="width:100%; color:var(--accent); border-color:var(--accent);">예약 취소</button>
-  </form>
-  <form method="post" style="display:contents;">
-    {% csrf_token %}
-    <button type="submit" name="_method" value="DELETE" class="verify-start-btn" style="width:100%;">예약 삭제</button>
   </form>
 </div>
 {% endblock %}

@@ -45,7 +45,6 @@
         <span class="coach-desc">{{ class_obj.host.athlete_verification.organization|default:class_obj.host.athlete_verification.sport|split:' · '|first }}</span>
       {% endif %}
     </div>
-    <img class="icon icon-right" src="{% static 'dashboard/icons/icon=right-line.png' %}" alt="" />
   </div>
 
   <section class="detail-section">
@@ -149,6 +148,8 @@
     </div>
   </section>
 </div>
+
+{% include 'classes/_coach_profile_overlay.html' %}
 {% endblock %}
 
 {% block footer %}
@@ -208,7 +209,7 @@
     } catch (e) {
       return;
     }
-    if (!data || data.classTitle !== {{ class_obj.title|escapejs }}) return;
+    if (!data || data.classTitle !== "{{ class_obj.title|escapejs }}") return;
 
     var csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
     if (!csrfInput) return;

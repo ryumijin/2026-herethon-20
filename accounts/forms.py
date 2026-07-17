@@ -24,7 +24,7 @@ class SignupForm(forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ('nickname', 'profile_image', 'region')
+        fields = ('nickname', 'email', 'region')
 
 
 class AthleteVerificationForm(forms.ModelForm):

@@ -19,4 +19,9 @@ urlpatterns = [
         views.athlete_verification,
         name='athlete-verification',
     ),
+    path(
+        'athlete-verification/approve/',
+        views.athlete_verification_approve,
+        name='athlete-verification-approve',
+    ),
 ]

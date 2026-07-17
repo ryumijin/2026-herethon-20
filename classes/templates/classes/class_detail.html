@@ -151,7 +151,7 @@
     } catch (e) {
       return;
     }
-    if (!data || data.classTitle !== {{ class_obj.title|escapejs }}) return;
+    if (!data || data.classTitle !== "{{ class_obj.title|escapejs }}") return;
 
     var body = new URLSearchParams();
     body.set("csrfmiddlewaretoken", "{{ csrf_token }}");

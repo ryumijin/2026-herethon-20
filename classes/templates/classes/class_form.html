@@ -21,9 +21,13 @@
     <div class="question-label">어떤 종목의 수업인가요?</div>
     <div class="choice-chip-row" id="intentSportChips">
       {% for sport in form.sport.field.queryset %}
-        <button class="choice-chip{% if forloop.first %} is-selected{% endif %}" data-value="{{ sport.pk }}" type="button">{{ sport.name }}</button>
+        <button class="choice-chip" data-value="{{ sport.pk }}" type="button">{{ sport.name }}</button>
       {% endfor %}
+      <button class="choice-chip" data-value="" data-custom="true" type="button">기타(직접 입력)</button>
     </div>
+    <input class="text-input" type="text" id="intentSportCustomInput" placeholder="종목명을 입력해 주세요." style="display:none; margin-top:10px;" />
+    <p class="field-error" id="intentSportError" style="display:none;"></p>
+    {% if form.sport.errors %}<p class="field-error">{{ form.sport.errors|join:', ' }}</p>{% endif %}
   </div>
 
   <div class="question-block">
@@ -35,7 +39,7 @@
     <div class="question-label">개설할 클래스의 난이도는 어떨까요?</div>
     <div class="radio-group" id="intentLevelRadios">
       <label class="radio-option"><input type="radio" name="intent-level" value="입문" /><span>입문</span></label>
-      <label class="radio-option"><input type="radio" name="intent-level" value="중급" checked /><span>중급</span></label>
+      <label class="radio-option"><input type="radio" name="intent-level" value="중급" /><span>중급</span></label>
       <label class="radio-option"><input type="radio" name="intent-level" value="고급" /><span>고급</span></label>
     </div>
   </div>
@@ -44,7 +48,7 @@
     <div class="question-label">가장 자신 있게 가르칠 수 있는 내용은 무엇인가요?</div>
     <div class="choice-chip-row" id="intentStrengthChips">
       <button class="choice-chip" data-value="처음 배우는 기초 동작" type="button">처음 배우는 기초 동작</button>
-      <button class="choice-chip is-selected" data-value="자세 및 동작 교정" type="button">자세 및 동작 교정</button>
+      <button class="choice-chip" data-value="자세 및 동작 교정" type="button">자세 및 동작 교정</button>
       <button class="choice-chip" data-value="경기 규칙과 흐름 이해" type="button">경기 규칙과 흐름 이해</button>
       <button class="choice-chip" data-value="실전 기술 연습" type="button">실전 기술 연습</button>
       <button class="choice-chip" data-value="체력 및 컨디셔닝" type="button">체력 및 컨디셔닝</button>
