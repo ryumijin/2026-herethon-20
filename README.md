@@ -14,6 +14,53 @@
 <img width="1920" height="1080" alt="11" src="https://github.com/user-attachments/assets/ba9f2949-b180-4c34-880c-31e3616823ba" />
 <img width="1920" height="1080" alt="12" src="https://github.com/user-attachments/assets/faee76c7-956b-4ba9-9d1c-2280aa09599f" />
 
+## **팀원 소개**
+  <table border="" cellspacing="0" cellpadding="0" width="100%">
+  <tr width="100%">
+  <td align="center">김지연</a></td>
+  <td align="center">김나경</a></td>
+  <td align="center">박지영</a></td>
+  <td align="center">유미진</a></td>
+  <td align="center">최인하</a></td>
+  <td align="center">이정은</a></td>
+  </tr>
+  <tr width="100%">
+  <td  align="center">
+    <a href="https://imgbb.com/"><img src="https://i.ibb.co/sWXnzcJ/befbedf87e51f5b02aac8b882ada60fd-sticker.png" alt="befbedf87e51f5b02aac8b882ada60fd-sticker" border="0" width="90px"></a></td>
+  <td  align="center">
+    <a href="https://imgbb.com/"><img src="https://i.ibb.co/MRr1QMW/f67635fddb50d05f2d0f142e63b0ab5c-sticker.png" alt="f67635fddb50d05f2d0f142e63b0ab5c-sticker" border="0" width="90px"></a></td>
+  <td  align="center">
+    <a href="https://imgbb.com/"><img src="https://i.ibb.co/2KDG82L/d006044e5996d0023cd2e18425aa4677-sticker.png" alt="d006044e5996d0023cd2e18425aa4677-sticker" border="0" width="90px"></a></td>
+  <td  align="center">
+    <a href="https://imgbb.com/"><img src="https://i.ibb.co/2KDG82L/d006044e5996d0023cd2e18425aa4677-sticker.png" alt="d006044e5996d0023cd2e18425aa4677-sticker" border="0" width="90px"></a></td>
+  <td  align="center">
+    <a href="https://imgbb.com/"><img src="https://i.ibb.co/2KDG82L/d006044e5996d0023cd2e18425aa4677-sticker.png" alt="d006044e5996d0023cd2e18425aa4677-sticker" border="0" width="90px"></a></td>
+  <td  align="center">
+    <a href="https://imgbb.com/"><img src="https://i.ibb.co/2KDG82L/d006044e5996d0023cd2e18425aa4677-sticker.png" alt="d006044e5996d0023cd2e18425aa4677-sticker" border="0" width="90px"></a></td>
+  </tr>
+  <tr width="100%">
+  <td  align="center">기획·디자인</td>
+  <td  align="center">프론트엔드</td>
+  <td  align="center">프론트엔드</td>
+  <td  align="center">백엔드</td>
+  <td  align="center">백엔드</td>
+  <td  align="center">백엔드</td>
+     </tr>
+      <tr width="100%">
+          <td  align="center">
+            <a href="https://github.com/6e1ay" target="_blank">@6e1ay</a>
+           <td  align="center">
+             <a href="https://github.com/kimnkgyeong" target="_blank">@kimnkgyeong</a>
+          <td  align="center">
+             <a href="https://github.com/jiyoung-crypto" target="_blank">@jiyoung-crypto</a>
+            <td  align="center">
+             <a href="https://github.com/ryumijin" target="_blank">@ryumijin</a>
+            <td  align="center">
+             <a href="https://github.com/Inha02" target="_blank">@Inha02</a>
+              <td  align="center">
+             <a href="https://github.com/abdc5307" target="_blank">@abdc5307</a>
+     </tr>
+  </table>
 
 
 
