@@ -1,6 +1,22 @@
 # 2026-herethon-20
 2026 여기톤 : HE:REthon 20팀
 
+## 🏆 수상 이력
+
+- 대회명: 2026 여기톤 (HE:REthon)
+- 프로젝트명: NextField
+- 수상: 대상
+- 참가팀: 20팀
+- 개발 인원: 6명
+
+## 📌 프로젝트 소개
+
+**NextField**는 은퇴 여성 스포츠 선수와 스포츠를 배우고 싶은 사람들을 연결하는 스포츠 클래스 플랫폼입니다.
+
+은퇴 여성 스포츠 선수들에게 새로운 경제활동 및 사회 참여의 기회를 제공하고, 이용자들에게는 전문적인 스포츠 교육을 받을 수 있는 환경을 제공하는 것을 목표로 합니다.
+
+## 📑 프로젝트 발표 자료
+
 <img width="1920" height="1080" alt="1" src="https://github.com/user-attachments/assets/90fabb22-8f05-4733-928d-f85dea8ee7f1" />
 <img width="1920" height="1080" alt="2" src="https://github.com/user-attachments/assets/50dd3c5a-5ac6-4a2a-9e81-603ec9bfccac" />
 <img width="1920" height="1080" alt="3" src="https://github.com/user-attachments/assets/a310c750-af32-48dc-8362-331573273981" />
@@ -75,4 +91,3 @@ python manage.py runserver
 
 슈퍼유저 생성 시 이메일, 닉네임, 비밀번호를 입력합니다. 서버 실행 후
 `http://127.0.0.1:8000/admin/`에서 생성한 계정으로 로그인할 수 있습니다.
-
